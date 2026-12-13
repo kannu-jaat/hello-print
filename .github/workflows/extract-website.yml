@@ -1,4 +1,4 @@
-name: Extract Website ZIP to Root
+name: Extract Website ZIP
 
 on:
   workflow_dispatch:
@@ -19,9 +19,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y p7zip-full
 
+      - name: Rename ZIP
+        run: |
+          test -f "zWebsite.zip.001"
+          cp "zWebsite.zip.001" "zWebsite.zip"
+
       - name: Extract ZIP to Root
         run: |
-          7z x "zWebsite.zip.001" -o. -y
+          7z x "zWebsite.zip" -o. -y
 
       - name: Commit Extracted Files
         run: |
