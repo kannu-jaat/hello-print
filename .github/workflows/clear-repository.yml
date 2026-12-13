@@ -16,8 +16,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Delete All Repository Data
+      - name: Configure Git Identity
         run: |
-          git rm -rf .
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Clear All Repository Files
+        run: |
+          git rm -rf --ignore-unmatch .
+          
+          if git diff --cached --quiet; then
+            echo "Repository is already empty."
+            exit 0
+          fi
+
           git commit -m "Clear all repository data"
-          git push origin HEAD
+
+      - name: Push Changes
+        run: |
+          git push origin HEAD:${GITHUB_REF_NAME}
