@@ -1,0 +1,23 @@
+name: Clear Repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Delete All Repository Data
+        run: |
+          git rm -rf .
+          git commit -m "Clear all repository data"
+          git push origin HEAD
