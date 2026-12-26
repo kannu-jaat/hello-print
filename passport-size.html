@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport size Pic Generator – Free Online Studio | Dev: Kannu Jaat</title>
+<meta name="description" content="Create multiple passport size photos free in your browser with AI background removal, custom country sizes, and live 300 DPI print sheet preview. Developed by Kannu Jaat.">
+<meta name="keywords" content="Passport size Pic Generator, passport photo maker online, aadhaar photo size, pan card photo, visa photo maker, AI background remover, 3.5x4.5 photo sheet, Kannu Jaat">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Kannu Jaat">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Passport size Pic Generator",
+  "applicationCategory": "PhotographyApplication",
+  "operatingSystem": "Any (runs in web browser)",
+  "description": "Free client-side tool to create passport, Aadhaar, PAN and visa size photos with AI background removal and live print-ready sheets.",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+  "author": {"@type": "Person", "name": "Kannu Jaat"}
+}
+</script>
+
+<style>
+:root{
+  --navy-950:#050B18;
+  --navy-900:#0A162E;
+  --navy-800:#102347;
+  --blue-600:#2563EB;
+  --blue-500:#3B82F6;
+  --cyan-500:#06B6D4;
+  --cyan-400:#22D3EE;
+  --emerald-600:#059669;
+  --emerald-50:#ECFDF5;
+  --amber-600:#D97706;
+  --amber-50:#FFFBEB;
+  --rose-600:#E11D48;
+
+  --bg:#F1F5F9;
+  --surface:#FFFFFF;
+  --surface-alt:#F8FAFC;
+  --border:#E2E8F0;
+  --border-strong:#CBD5E1;
+  --ink:#0F172A;
+  --ink-soft:#475569;
+  --ink-muted:#64748B;
+
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow-sm:0 1px 3px rgba(15,23,42,0.06);
+  --shadow:0 8px 24px -6px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+  --shadow-glow:0 10px 28px -6px rgba(37,99,235,0.45);
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.hidden{display:none !important;}
+
+/* ---------- Top Navbar ---------- */
+.site-header{
+  position:sticky; top:0; z-index:100;
+  background:rgba(5,11,24,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(59,130,246,0.18);
+  padding:12px 24px;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+}
+.site-header__brand{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px;
+  color:#fff; text-decoration:none; letter-spacing:-0.01em;
+}
+.brand-logo{
+  width:34px; height:34px; border-radius:9px;
+  background:linear-gradient(135deg, var(--blue-600), var(--cyan-500));
+  display:grid; place-items:center;
+  box-shadow:0 4px 14px rgba(37,99,235,0.45);
+  flex-shrink:0;
+}
+.site-header__brand span{
+  background:linear-gradient(90deg,#60A5FA,#22D3EE);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.site-header__right{display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+.site-header__nav{display:flex; gap:18px; flex-wrap:wrap;}
+.site-header__nav a{
+  color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500;
+  transition:color .15s;
+}
+.site-header__nav a:hover{color:#fff;}
+.dev-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; font-weight:600; color:#BAE6FD;
+  background:rgba(37,99,235,0.18);
+  border:1px solid rgba(56,189,248,0.32);
+  padding:5px 12px; border-radius:99px;
+}
+.dev-pill::before{
+  content:""; width:7px; height:7px; border-radius:50%;
+  background:var(--cyan-400); box-shadow:0 0 8px var(--cyan-400);
+}
+
+/* ---------- Hero ---------- */
+.pp-hero{
+  position:relative; overflow:hidden;
+  background:radial-gradient(circle at 20% 0%, rgba(37,99,235,0.38), transparent 48%),
+             radial-gradient(circle at 85% 20%, rgba(6,182,212,0.22), transparent 45%),
+             linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+  color:#F8FAFC;
+  padding:38px 20px 56px;
+}
+.pp-hero::before{
+  content:""; position:absolute; inset:0; opacity:0.09; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(148,163,184,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148,163,184,0.4) 1px, transparent 1px);
+  background-size:36px 46px;
+}
+.pp-hero__inner{position:relative; max-width:820px; margin:0 auto; text-align:center;}
+.pp-hero__eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+  color:#7DD3FC; background:rgba(14,165,233,0.12);
+  border:1px solid rgba(56,189,248,0.3);
+  padding:5px 14px; border-radius:99px; margin-bottom:14px;
+}
+.pp-hero h1{
+  font-family:'Space Grotesk',sans-serif; font-weight:700;
+  font-size:clamp(26px,4.2vw,42px); margin:0 0 10px; letter-spacing:-0.02em; line-height:1.15;
+}
+.pp-hero p{font-size:15px; color:#CBD5E1; max-width:600px; margin:0 auto 18px;}
+.pp-hero__badges{display:flex; justify-content:center; gap:10px; flex-wrap:wrap;}
+.pp-hero__badge{
+  font-size:12px; font-weight:600; color:#E2E8F0;
+  background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+  padding:5px 12px; border-radius:99px;
+}
+
+/* ---------- Main Container & Stepper ---------- */
+.pp-page{max-width:1160px; margin:-32px auto 0; padding:0 16px 48px; position:relative; z-index:2;}
+
+.pp-steps{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+  background:var(--surface); padding:8px;
+  border-radius:var(--radius); box-shadow:var(--shadow);
+  border:1px solid var(--border); margin-bottom:22px;
+}
+.pp-step{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:12px 10px; font-size:13.5px; font-weight:600; color:var(--ink-muted);
+  border:none; border-radius:10px; background:transparent;
+  cursor:pointer; font-family:inherit; transition:all .2s ease;
+}
+.pp-step:hover:not(.active){background:var(--surface-alt); color:var(--ink);}
+.pp-step span{
+  width:24px; height:24px; border-radius:50%; background:#E2E8F0;
+  color:var(--ink-soft); display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:700; flex-shrink:0;
+}
+.pp-step.active{
+  background:linear-gradient(135deg, var(--blue-600), #1D4ED8);
+  color:#fff; box-shadow:0 6px 16px -4px rgba(37,99,235,0.5);
+}
+.pp-step.active span{background:rgba(255,255,255,0.22); color:#fff;}
+.pp-step.done{color:var(--emerald-600); background:var(--emerald-50);}
+.pp-step.done span{background:var(--emerald-600); color:#fff;}
+@media (max-width:600px){
+  .pp-steps{grid-template-columns:repeat(2,1fr);}
+  .pp-step{padding:10px 8px; font-size:12.5px;}
+}
+
+/* ---------- Panels ---------- */
+.pp-panel{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:26px; box-shadow:var(--shadow);
+}
+@media (max-width:600px){ .pp-panel{padding:18px 14px;} }
+.pp-panel__head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px;}
+.pp-panel__head h2{
+  font-family:'Space Grotesk',sans-serif; font-size:21px; margin:0 0 4px; color:var(--ink); letter-spacing:-0.01em;
+}
+.pp-panel__head p{margin:0; font-size:13.5px; color:var(--ink-soft);}
+
+.pp-split{display:grid; grid-template-columns:1fr 340px; gap:26px; align-items:start;}
+.pp-split--print{grid-template-columns:1.15fr 360px;}
+@media (max-width:920px){
+  .pp-split, .pp-split--print{grid-template-columns:1fr;}
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-family:inherit; font-size:14px; font-weight:600;
+  padding:11px 18px; border-radius:10px;
+  border:1px solid transparent; cursor:pointer;
+  transition:all .16s ease; text-decoration:none;
+}
+.btn:disabled{opacity:0.45; cursor:not-allowed; transform:none !important; box-shadow:none !important;}
+.btn--primary{
+  background:linear-gradient(135deg, var(--blue-600), #1D4ED8); color:#fff;
+  box-shadow:0 4px 14px -2px rgba(37,99,235,0.4);
+}
+.btn--primary:not(:disabled):hover{box-shadow:var(--shadow-glow); transform:translateY(-1px);}
+.btn--accent{
+  background:linear-gradient(135deg, #0891B2, var(--blue-600)); color:#fff;
+  box-shadow:0 4px 14px -2px rgba(8,145,178,0.4);
+}
+.btn--accent:not(:disabled):hover{transform:translateY(-1px); filter:brightness(1.06);}
+.btn--secondary{background:var(--surface); color:var(--ink); border-color:var(--border-strong);}
+.btn--secondary:not(:disabled):hover{background:var(--surface-alt); border-color:var(--blue-500); color:var(--blue-600);}
+.btn--sm{padding:7px 12px; font-size:12.5px; border-radius:8px;}
+.pp-nav{display:flex; justify-content:space-between; gap:10px; margin-top:22px;}
+
+/* ---------- Step 1: Upload ---------- */
+.pp-upload-hint{
+  display:flex; gap:10px; align-items:center; font-size:13px; color:#1E40AF;
+  background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:11px 14px; margin-bottom:20px;
+}
+.pp-upload-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:14px; margin-bottom:20px;
+  padding:6px; border-radius:var(--radius); transition:all .15s;
+}
+.pp-upload-grid.dragover{background:#EFF6FF; outline:2px dashed var(--blue-500); outline-offset:4px;}
+.pp-upload-slot{
+  position:relative; aspect-ratio:3/4; border:2px dashed var(--border-strong);
+  border-radius:12px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:8px; color:var(--ink-soft); cursor:pointer;
+  background:var(--surface-alt); font-size:13px; font-weight:600; overflow:hidden;
+  transition:all .16s ease;
+}
+.pp-upload-slot:hover{border-color:var(--blue-500); background:#EFF6FF; color:var(--blue-600);}
+.pp-upload-slot input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer;}
+.pp-upload-placeholder{display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:8px;}
+.pp-upload-thumb{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+.pp-upload-remove{
+  position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%;
+  background:rgba(15,23,42,0.8); color:#fff; border:none; font-size:16px; cursor:pointer;
+  display:grid; place-items:center; z-index:2; transition:background .15s;
+}
+.pp-upload-remove:hover{background:var(--rose-600);}
+.pp-upload-slot--add{border-style:solid; border-color:#BFDBFE; background:#F8FAFC; color:var(--blue-600);}
+.pp-upload-slot--add:hover{border-color:var(--blue-600); background:#EFF6FF;}
+
+/* ---------- Side Card ---------- */
+.pp-side-panel{
+  position:sticky; top:76px;
+  background:var(--surface-alt); border:1px solid var(--border);
+  border-radius:12px; padding:18px;
+}
+.pp-side-section{margin-bottom:18px;}
+.pp-side-section:last-child{margin-bottom:0;}
+.pp-side-label{
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+  color:var(--ink-muted); margin-bottom:9px;
+}
+.pp-side-select{
+  width:100%; padding:10px 12px; border:1px solid var(--border-strong); border-radius:9px;
+  font-size:13.5px; background:#fff; color:var(--ink); font-family:inherit; font-weight:500;
+}
+.pp-side-custom{display:flex; gap:6px; align-items:center; margin-top:8px;}
+.pp-side-custom input, .pp-side-custom select{
+  padding:8px; border:1px solid var(--border-strong); border-radius:8px; font-size:13px; width:100%; background:#fff;
+}
+
+/* ---------- Step 2: Crop ---------- */
+.pp-person-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+.pp-person-tab{
+  padding:6px 12px; border-radius:99px; font-size:12.5px; font-weight:600;
+  border:1px solid var(--border-strong); background:#fff; color:var(--ink-soft); cursor:pointer;
+}
+.pp-person-tab.active{background:var(--blue-600); border-color:var(--blue-600); color:#fff;}
+.pp-person-tab.done{border-color:#A7F3D0; background:var(--emerald-50); color:var(--emerald-600);}
+.pp-crop-wrap{background:var(--navy-950); border-radius:12px; overflow:hidden; border:1px solid var(--navy-800);}
+.pp-crop-box{max-height:460px; min-height:300px; display:flex; align-items:center; justify-content:center;}
+.pp-crop-box img{display:block; max-width:100%;}
+.pp-crop-tip{font-size:12.5px; color:var(--ink-soft); margin-top:10px;}
+.pp-crop-tools{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+.pp-crop-tools button{
+  padding:9px 0; border:1px solid var(--border-strong); background:#fff; border-radius:8px;
+  cursor:pointer; color:var(--ink); font-size:15px; font-weight:700; transition:all .15s;
+}
+.pp-crop-tools button:hover{border-color:var(--blue-600); color:var(--blue-600); background:#EFF6FF;}
+.pp-sliders label{display:flex; align-items:center; gap:8px; font-size:12.5px; margin-bottom:10px; color:var(--ink-soft);}
+.pp-slider-name{width:74px; flex-shrink:0; font-weight:600; color:var(--ink);}
+.pp-sliders input[type=range], .pp-range{flex:1; accent-color:var(--blue-600); cursor:pointer;}
+.pp-sliders span:last-child{width:38px; text-align:right; font-variant-numeric:tabular-nums; font-weight:600;}
+.pp-live-badge{
+  display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700;
+  color:var(--emerald-600); background:var(--emerald-50); border:1px solid #A7F3D0;
+  border-radius:99px; padding:2px 9px; text-transform:uppercase; letter-spacing:0.04em;
+}
+.pp-live-badge::before{
+  content:""; width:6px; height:6px; border-radius:50%;
+  background:var(--emerald-600); animation:pulse-dot 1.4s ease infinite;
+}
+@keyframes pulse-dot{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+/* ---------- Step 3: Background ---------- */
+.pp-bg-persons{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px;}
+.pp-bg-person{width:146px; text-align:center;}
+.pp-bg-person__frame{
+  width:146px; height:188px; border-radius:10px; border:1px solid var(--border-strong);
+  background:repeating-conic-gradient(#E2E8F0 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
+  overflow:hidden; position:relative; box-shadow:var(--shadow-sm);
+}
+.pp-bg-person__frame img{width:100%; height:100%; object-fit:cover; display:block;}
+.pp-bg-person__badge{
+  position:absolute; bottom:6px; left:6px; font-size:10px; font-weight:700;
+  padding:2px 7px; border-radius:99px; background:rgba(15,23,42,0.75); color:#fff;
+}
+.pp-bg-person__badge.done{background:var(--emerald-600);}
+.pp-bg-person__label{font-size:12.5px; font-weight:600; margin-top:7px; color:var(--ink-soft);}
+
+.pp-bg-mode{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;}
+@media (max-width:640px){ .pp-bg-mode{grid-template-columns:1fr;} }
+.pp-bg-mode-btn{
+  border:1.5px solid var(--border-strong); background:#fff; border-radius:11px;
+  padding:13px; text-align:left; cursor:pointer; transition:all .15s;
+}
+.pp-bg-mode-btn:hover:not(:disabled){border-color:var(--blue-500); background:#F8FAFC;}
+.pp-bg-mode-btn.active{border-color:var(--blue-600); background:#EFF6FF; box-shadow:0 0 0 3px rgba(37,99,235,0.12);}
+.pp-bg-mode-btn:disabled{opacity:0.55; cursor:wait;}
+.pp-bg-mode-btn__title{display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:13.5px; color:var(--ink);}
+.pp-bg-mode-btn__tag{
+  font-size:10px; font-weight:700; padding:2px 6px; border-radius:6px;
+  background:#DBEAFE; color:#1D4ED8; text-transform:uppercase;
+}
+.pp-bg-mode-btn__tag--green{background:#D1FAE5; color:#047857;}
+.pp-bg-mode-btn__sub{display:block; font-size:11.5px; color:var(--ink-muted); margin-top:4px;}
+
+.pp-instant-ctrl{
+  background:#F8FAFC; border:1px solid var(--border); border-radius:10px;
+  padding:12px 14px; margin-bottom:14px;
+}
+.pp-instant-ctrl__row{display:flex; align-items:center; gap:12px; font-size:12.5px; font-weight:600; color:var(--ink);}
+.pp-bg-progress{
+  background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px;
+  padding:12px 14px; margin-bottom:14px;
+}
+.pp-bg-progress__text{font-size:13px; font-weight:600; color:#1E40AF; margin-bottom:8px; display:flex; justify-content:space-between; gap:8px;}
+.pp-bg-progress__bar{height:8px; background:#DBEAFE; border-radius:99px; overflow:hidden;}
+.pp-bg-progress__fill{
+  height:100%; width:0%; border-radius:99px;
+  background:linear-gradient(90deg, var(--blue-600), var(--cyan-500));
+  transition:width .2s ease;
+}
+.pp-bg-progress.error{background:#FEF2F2; border-color:#FECACA;}
+.pp-bg-progress.error .pp-bg-progress__text{color:#B91C1C; margin-bottom:0;}
+.pp-bg-progress.error .pp-bg-progress__bar{display:none;}
+.pp-bg-progress.success{background:var(--emerald-50); border-color:#A7F3D0;}
+.pp-bg-progress.success .pp-bg-progress__text{color:var(--emerald-600); margin-bottom:0;}
+.pp-bg-progress.success .pp-bg-progress__bar{display:none;}
+
+.pp-colors{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px;}
+.pp-color-btn{
+  text-align:center; cursor:pointer; font-size:11px; font-weight:600; color:var(--ink-soft);
+  background:none; border:none; font-family:inherit; padding:0;
+}
+.pp-color-swatch{
+  width:100%; aspect-ratio:1; border-radius:10px; border:2px solid var(--border-strong);
+  margin-bottom:5px; transition:transform .12s;
+}
+.pp-color-btn:hover .pp-color-swatch{transform:scale(1.04);}
+.pp-color-btn.active .pp-color-swatch{border-color:var(--blue-600); box-shadow:0 0 0 2px #fff inset, 0 0 0 3px rgba(37,99,235,0.22);}
+.pp-color-swatch--checker{background:repeating-conic-gradient(#CBD5E1 0% 25%, #fff 0% 50%) 50% / 10px 10px;}
+.pp-color-swatch--rainbow{background:conic-gradient(#EF4444,#F59E0B,#10B981,#3B82F6,#8B5CF6,#EC4899,#EF4444);}
+
+.pp-hex-panel{border:1px solid var(--border); background:#fff; border-radius:10px; padding:12px; display:none;}
+.pp-hex-panel.show{display:block;}
+.pp-hex-tabs{display:flex; gap:6px; margin-bottom:10px;}
+.pp-hex-tab{border:none; background:var(--bg); padding:6px 12px; border-radius:7px; font-size:12px; cursor:pointer; font-weight:600; color:var(--ink-soft);}
+.pp-hex-tab.active{background:var(--blue-600); color:#fff;}
+.pp-hex-content{display:none;}
+.pp-hex-content.active{display:block;}
+.pp-hex-row{display:flex; gap:10px; align-items:center;}
+.pp-hex-preview{width:38px; height:38px; border-radius:8px; border:1px solid var(--border-strong); flex-shrink:0;}
+.pp-hex-input-wrap{display:flex; align-items:center; border:1px solid var(--border-strong); border-radius:8px; padding:0 10px; flex:1;}
+.pp-hex-input-wrap input{border:none; outline:none; padding:8px 4px; width:100%; font-family:monospace; font-size:14px;}
+.pp-hex-native input{width:100%; height:40px; border:none; cursor:pointer;}
+.pp-hex-presets{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+.pp-hex-presets div{width:22px; height:22px; border-radius:6px; cursor:pointer; border:1px solid rgba(0,0,0,0.12);}
+
+/* ---------- Step 4: Live Print Sheet ---------- */
+.pp-print-persons{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;}
+.pp-print-person{
+  width:118px; text-align:center; background:var(--surface-alt);
+  border:1px solid var(--border); border-radius:10px; padding:8px;
+}
+.pp-print-person img{
+  width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:7px;
+  border:1px solid var(--border); display:block;
+}
+.pp-print-person__copies{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px;}
+.pp-print-person__copies button{
+  width:26px; height:26px; border-radius:7px; border:1px solid var(--border-strong);
+  background:#fff; cursor:pointer; font-weight:700; color:var(--ink);
+}
+.pp-print-person__copies button:hover{border-color:var(--blue-600); color:var(--blue-600);}
+.pp-print-person__copies span{font-weight:700; min-width:20px; text-align:center; font-size:14px;}
+
+.pp-live-stage{
+  background:linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+  border:1px solid var(--border-strong); border-radius:12px; padding:20px;
+  text-align:center; position:relative;
+}
+.pp-live-stage__head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  margin-bottom:14px; text-align:left;
+}
+.pp-live-meta{font-size:12.5px; font-weight:600; color:var(--ink-soft);}
+.pp-overflow-warn{
+  background:#FFFBEB; border:1px solid #FDE68A; color:#92400E;
+  font-size:12.5px; font-weight:600; padding:8px 12px; border-radius:8px; margin-bottom:12px; text-align:left;
+}
+.pp-output-wrap{
+  display:inline-block; max-width:100%; background:#fff;
+  box-shadow:0 16px 36px -8px rgba(15,23,42,0.28);
+  border-radius:4px; overflow:hidden;
+}
+.pp-sheet-img{max-width:100%; max-height:560px; width:auto; height:auto; display:block; margin:0 auto;}
+.pp-dl-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:16px;}
+@media (max-width:600px){ .pp-dl-row{grid-template-columns:1fr;} }
+
+.pp-paper-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.pp-paper-btn{
+  display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 4px; border-radius:9px;
+  border:1.5px solid var(--border-strong); background:#fff; cursor:pointer; font-size:12px; font-weight:700; color:var(--ink);
+  transition:all .15s;
+}
+.pp-paper-btn.active{border-color:var(--blue-600); background:#EFF6FF; color:var(--blue-600);}
+.pp-paper-btn__icon{width:18px; height:24px; border:1.5px solid currentColor; border-radius:2px;}
+
+.pp-orient-group{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.pp-orient-btn{
+  padding:10px 8px; border:1.5px solid var(--border-strong); border-radius:9px; background:#fff;
+  cursor:pointer; font-weight:600; font-size:13px; color:var(--ink);
+  display:flex; align-items:center; justify-content:center; gap:7px; transition:all .15s;
+}
+.pp-orient-btn.active{border-color:var(--blue-600); background:#EFF6FF; color:var(--blue-600);}
+.pp-orient-btn__icon{width:13px; height:17px; border:1.5px solid currentColor; border-radius:2px;}
+.pp-orient-btn[data-orient="landscape"] .pp-orient-btn__icon{width:17px; height:13px;}
+
+.pp-toggle{display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; color:var(--ink); cursor:pointer; margin-bottom:8px;}
+.pp-toggle input{width:17px; height:17px; accent-color:var(--blue-600); cursor:pointer;}
+.pp-stroke-controls{display:flex; gap:10px; align-items:center; margin-top:6px;}
+.pp-stroke-controls input[type=color]{width:38px; height:34px; border:1px solid var(--border-strong); border-radius:7px; padding:2px; cursor:pointer; background:#fff;}
+.pp-stroke-controls span{font-size:12px; width:40px; text-align:right; font-weight:600; color:var(--ink-soft);}
+.pp-side-info{
+  font-size:12.5px; color:#1E40AF; background:#EFF6FF; border:1px solid #BFDBFE;
+  padding:10px 12px; border-radius:9px; font-weight:600;
+}
+
+/* ---------- Info & FAQ Section ---------- */
+.pp-content{max-width:920px; margin:0 auto; padding:12px 16px 64px;}
+.pp-content h2{font-family:'Space Grotesk',sans-serif; font-size:21px; color:var(--ink); margin:34px 0 12px;}
+.pp-content h2:first-child{margin-top:0;}
+.pp-content p, .pp-content li{font-size:14.5px; color:var(--ink-soft); line-height:1.75;}
+.pp-content details{
+  border:1px solid var(--border); border-radius:11px; padding:14px 18px;
+  margin-bottom:10px; background:var(--surface); box-shadow:var(--shadow-sm);
+}
+.pp-content summary{font-weight:700; color:var(--ink); cursor:pointer; font-size:14.5px;}
+.pp-content details p{margin:10px 0 0;}
+.pp-steps-explainer{list-style:none; padding:0; counter-reset:step; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+.pp-steps-explainer li{
+  counter-increment:step; background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:18px; box-shadow:var(--shadow-sm);
+}
+.pp-steps-explainer li::before{
+  content:"0" counter(step); display:inline-block; margin-bottom:8px;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12px;
+  color:#fff; background:linear-gradient(135deg, var(--blue-600), var(--cyan-500));
+  padding:3px 9px; border-radius:99px;
+}
+.pp-steps-explainer strong{display:block; color:var(--ink); margin-bottom:4px; font-size:15px;}
+
+/* ---------- Print Mode ---------- */
+@media print{
+  body *:not(.pp-print-area):not(.pp-print-area *){ visibility:hidden !important; }
+  .pp-print-area, .pp-print-area *{ visibility:visible !important; }
+  .pp-print-area{ position:fixed; top:0; left:0; width:100%; box-shadow:none !important; border:none !important; }
+  .pp-print-area .pp-sheet-img{ width:100%; max-height:none !important; }
+}
+
+/* ---------- Footer ---------- */
+.site-footer{
+  background:var(--navy-950); color:#94A3B8;
+  border-top:1px solid rgba(59,130,246,0.2);
+  padding:28px 20px; text-align:center; font-size:13px;
+}
+.site-footer strong{color:#fff;}
+.site-footer .dev-credit{
+  display:inline-block; margin-top:6px; font-weight:600; color:#38BDF8;
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="#" class="site-header__brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M7 20c.8-2.6 2.7-4 5-4s4.2 1.4 5 4"/>
+      </svg>
+    </div>
+    Passport size <span>Pic Generator</span>
+  </a>
+  <div class="site-header__right">
+    <nav class="site-header__nav">
+      <a href="#workspace">Generator</a>
+      <a href="#how-to-use">How to Use</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <span class="dev-pill">Dev: Kannu Jaat</span>
+  </div>
+</header>
+
+<section class="pp-hero">
+  <div class="pp-hero__inner">
+    <span class="pp-hero__eyebrow">Passport size Pic Generator · 300 DPI Print Studio</span>
+    <h1>Multiple Passport Size Photo Maker</h1>
+    <p>Upload photos, crop to exact country specs, remove backgrounds with in-browser AI, and get an instant live print sheet — 100% private &amp; free.</p>
+    <div class="pp-hero__badges">
+      <span class="pp-hero__badge">⚡ Live Auto Sheet Preview</span>
+      <span class="pp-hero__badge">✨ AI + Offline BG Remover</span>
+      <span class="pp-hero__badge">🔒 100% Browser Private</span>
+    </div>
+  </div>
+</section>
+
+<main id="workspace">
+<div class="pp-page">
+
+  <div class="pp-steps" id="step-bar" role="tablist" aria-label="Photo generator steps">
+    <button type="button" class="pp-step active" data-step="1"><span>1</span> Upload</button>
+    <button type="button" class="pp-step" data-step="2"><span>2</span> Crop &amp; Adjust</button>
+    <button type="button" class="pp-step" data-step="3"><span>3</span> Background</button>
+    <button type="button" class="pp-step" data-step="4"><span>4</span> Live Sheet</button>
+  </div>
+
+  <!-- STEP 1: UPLOAD -->
+  <div class="pp-panel" id="step-1">
+    <div class="pp-panel__head">
+      <div>
+        <h2>Upload Photos</h2>
+        <p>Select one or multiple faces to generate a combined passport photo sheet</p>
+      </div>
+    </div>
+    <div class="pp-upload-hint">
+      <span>💡</span>
+      <span>Click any slot or <strong>+ Add Photo</strong> to choose multiple photos at once — or drag &amp; drop images directly into the grid below.</span>
+    </div>
+    <div class="pp-upload-grid" id="upload-grid"></div>
+    <div class="pp-nav">
+      <div></div>
+      <button class="btn btn--primary" id="btn-next-1" disabled>Next: Crop Photos →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: CROP -->
+  <div class="pp-panel hidden" id="step-2">
+    <div class="pp-split">
+      <div>
+        <div class="pp-panel__head">
+          <div>
+            <h2>Crop — <span id="crop-label">Person 1</span></h2>
+            <p>Drag to center the face and zoom to match official head proportions</p>
+          </div>
+        </div>
+        <div class="pp-person-tabs" id="crop-person-tabs"></div>
+        <div class="pp-crop-wrap">
+          <div class="pp-crop-box"><img id="crop-img" src="" alt="Photo being cropped"></div>
+        </div>
+        <div class="pp-crop-tip">💡 Keep the head centered, filling about 70–80% of the frame height.</div>
+      </div>
+
+      <div class="pp-side-panel">
+        <div class="pp-side-section">
+          <div class="pp-side-label">Photo Size Preset</div>
+          <select id="size-select" class="pp-side-select">
+            <option value="3.5|4.5|cm" selected>3.5 × 4.5 cm — India / UK / EU</option>
+            <option value="2|2|in">2 × 2 in — USA / Visa</option>
+            <option value="5|7|cm">5 × 7 cm — Canada</option>
+            <option value="3.3|4.8|cm">3.3 × 4.8 cm — China</option>
+            <option value="3.5|3.5|cm">3.5 × 3.5 cm — Square ID</option>
+            <option value="2.5|3.5|cm">2.5 × 3.5 cm — PAN / Stamp</option>
+            <option value="custom">Custom Size…</option>
+          </select>
+          <div class="pp-side-custom hidden" id="custom-size-row">
+            <input type="number" id="cust-w" value="3.5" step="0.1" min="0.5" aria-label="Width">
+            <span>×</span>
+            <input type="number" id="cust-h" value="4.5" step="0.1" min="0.5" aria-label="Height">
+            <select id="cust-unit" aria-label="Unit"><option value="cm">cm</option><option value="mm">mm</option><option value="in">in</option></select>
+          </div>
+        </div>
+
+        <div class="pp-side-section">
+          <div class="pp-side-label">Quick Transform</div>
+          <div class="pp-crop-tools">
+            <button type="button" data-act="zin" title="Zoom in">+</button>
+            <button type="button" data-act="zout" title="Zoom out">−</button>
+            <button type="button" data-act="rl" title="Rotate left 90°">↺</button>
+            <button type="button" data-act="rr" title="Rotate right 90°">↻</button>
+            <button type="button" data-act="reset" title="Reset crop">⟲</button>
+          </div>
+        </div>
+
+        <div class="pp-side-section">
+          <div class="pp-side-label">Adjustments <span class="pp-live-badge">Live</span></div>
+          <div class="pp-sliders">
+            <label><span class="pp-slider-name">Rotate</span><input type="range" id="sl-rotate" min="-45" max="45" step="1" value="0"><span id="sl-rotate-val">0°</span></label>
+            <label><span class="pp-slider-name">Brightness</span><input type="range" id="sl-bright" min="0.5" max="1.8" step="0.05" value="1"><span id="sl-bright-val">1.00</span></label>
+            <label><span class="pp-slider-name">Contrast</span><input type="range" id="sl-contrast" min="0.5" max="1.8" step="0.05" value="1"><span id="sl-contrast-val">1.00</span></label>
+            <label><span class="pp-slider-name">Saturation</span><input type="range" id="sl-sat" min="0" max="2.5" step="0.05" value="1"><span id="sl-sat-val">1.00</span></label>
+          </div>
+        </div>
+
+        <div class="pp-nav" style="margin-top:8px;">
+          <button class="btn btn--secondary" data-go="1">← Back</button>
+          <button class="btn btn--primary" id="btn-crop-done">Save &amp; Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: BACKGROUND -->
+  <div class="pp-panel hidden" id="step-3">
+    <div class="pp-split">
+      <div>
+        <div class="pp-panel__head">
+          <div>
+            <h2>Background Remover</h2>
+            <p>Remove background with AI (Normal / HD) or use Instant mode for plain studio walls</p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm hidden" id="btn-bg-restore">↺ Restore Original</button>
+        </div>
+
+        <div class="pp-bg-persons" id="bg-persons-row"></div>
+
+        <div class="pp-bg-mode">
+          <button type="button" class="pp-bg-mode-btn" id="btn-bg-normal" data-quality="fast">
+            <span class="pp-bg-mode-btn__title">AI Normal <span class="pp-bg-mode-btn__tag">Fast</span></span>
+            <span class="pp-bg-mode-btn__sub">Smart AI cutout (~40MB first load, then cached)</span>
+          </button>
+          <button type="button" class="pp-bg-mode-btn" id="btn-bg-hd" data-quality="high">
+            <span class="pp-bg-mode-btn__title">AI HD <span class="pp-bg-mode-btn__tag">Best</span></span>
+            <span class="pp-bg-mode-btn__sub">High-precision hair &amp; edge detail</span>
+          </button>
+          <button type="button" class="pp-bg-mode-btn" id="btn-bg-instant" data-quality="instant">
+            <span class="pp-bg-mode-btn__title">Instant BG <span class="pp-bg-mode-btn__tag pp-bg-mode-btn__tag--green">Offline</span></span>
+            <span class="pp-bg-mode-btn__sub">Zero download · works on plain walls &amp; local files</span>
+          </button>
+        </div>
+
+        <div class="pp-instant-ctrl hidden" id="instant-ctrl">
+          <div class="pp-instant-ctrl__row">
+            <span>Sensitivity</span>
+            <input type="range" class="pp-range" id="instant-tolerance" min="10" max="95" value="40">
+            <span id="instant-tolerance-val">40</span>
+          </div>
+        </div>
+
+        <div class="pp-bg-progress hidden" id="bg-progress">
+          <div class="pp-bg-progress__text">
+            <span id="bg-status-text">Preparing AI engine…</span>
+            <span id="bg-status-pct"></span>
+          </div>
+          <div class="pp-bg-progress__bar"><div class="pp-bg-progress__fill" id="bg-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="pp-side-panel">
+        <div class="pp-side-section">
+          <div class="pp-side-label">Background Color</div>
+          <div class="pp-colors" id="color-bar">
+            <button type="button" class="pp-color-btn" data-bg="none"><div class="pp-color-swatch pp-color-swatch--checker"></div><span>Original</span></button>
+            <button type="button" class="pp-color-btn active" data-bg="#FFFFFF"><div class="pp-color-swatch" style="background:#FFFFFF;"></div><span>White</span></button>
+            <button type="button" class="pp-color-btn" data-bg="#0066CC"><div class="pp-color-swatch" style="background:#0066CC;"></div><span>Blue</span></button>
+            <button type="button" class="pp-color-btn" data-bg="#87CEEB"><div class="pp-color-swatch" style="background:#87CEEB;"></div><span>Sky</span></button>
+            <button type="button" class="pp-color-btn" data-bg="#DC2626"><div class="pp-color-swatch" style="background:#DC2626;"></div><span>Red</span></button>
+            <button type="button" class="pp-color-btn" data-bg="#E2E8F0"><div class="pp-color-swatch" style="background:#E2E8F0;"></div><span>Gray</span></button>
+            <button type="button" class="pp-color-btn" data-bg="#FACC15"><div class="pp-color-swatch" style="background:#FACC15;"></div><span>Yellow</span></button>
+            <button type="button" class="pp-color-btn" data-bg="custom"><div class="pp-color-swatch pp-color-swatch--rainbow"></div><span>Custom</span></button>
+          </div>
+          <div class="pp-hex-panel" id="hex-panel">
+            <div class="pp-hex-tabs">
+              <button type="button" class="pp-hex-tab active" data-ctab="hex">HEX</button>
+              <button type="button" class="pp-hex-tab" data-ctab="picker">Picker</button>
+            </div>
+            <div class="pp-hex-content active" data-ctab-content="hex">
+              <div class="pp-hex-row">
+                <div class="pp-hex-preview" id="hex-preview" style="background:#2563EB;"></div>
+                <div class="pp-hex-input-wrap"><span>#</span><input type="text" id="hex-input" value="2563EB" maxlength="6" spellcheck="false"></div>
+              </div>
+              <div class="pp-hex-presets" id="hex-presets"></div>
+            </div>
+            <div class="pp-hex-content" data-ctab-content="picker">
+              <div class="pp-hex-native"><input type="color" id="custom-color-picker" value="#2563EB"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pp-nav" style="margin-top:8px;">
+          <button class="btn btn--secondary" data-go="2">← Back</button>
+          <button class="btn btn--primary" id="btn-next-3">Live Sheet →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: LIVE PRINT SHEET -->
+  <div class="pp-panel hidden" id="step-4">
+    <div class="pp-split pp-split--print">
+      <div>
+        <div class="pp-panel__head">
+          <div>
+            <h2>Live Print Sheet</h2>
+            <p>Every change updates your 300 DPI print sheet automatically — no Generate button needed</p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-autofill">✨ Auto-Fill Sheet</button>
+        </div>
+
+        <div class="pp-print-persons" id="print-persons"></div>
+
+        <div class="pp-live-stage">
+          <div class="pp-live-stage__head">
+            <span class="pp-live-badge">Live 300 DPI Sheet</span>
+            <span class="pp-live-meta" id="summary-meta">Ready</span>
+          </div>
+          <div class="pp-overflow-warn hidden" id="overflow-warn"></div>
+          <div class="pp-output-wrap pp-print-area" id="print-area">
+            <img id="sheet-img" class="pp-sheet-img" alt="Live passport photo print sheet">
+          </div>
+          <canvas id="sheet-canvas" class="hidden"></canvas>
+        </div>
+
+        <div class="pp-dl-row">
+          <button class="btn btn--primary" id="btn-dl-png">⬇ Download PNG</button>
+          <button class="btn btn--accent" id="btn-dl-jpg">⬇ Download JPG</button>
+          <button class="btn btn--secondary" id="btn-print-sheet">🖨 Print Sheet</button>
+        </div>
+      </div>
+
+      <div class="pp-side-panel">
+        <div class="pp-side-section">
+          <div class="pp-side-label">Paper Size</div>
+          <div class="pp-paper-row">
+            <button type="button" class="pp-paper-btn active" data-paper="4x6"><span class="pp-paper-btn__icon" style="aspect-ratio:4/6;"></span>4×6"</button>
+            <button type="button" class="pp-paper-btn" data-paper="5x7"><span class="pp-paper-btn__icon" style="aspect-ratio:5/7;"></span>5×7"</button>
+            <button type="button" class="pp-paper-btn" data-paper="a4"><span class="pp-paper-btn__icon" style="aspect-ratio:210/297;"></span>A4</button>
+            <button type="button" class="pp-paper-btn" data-paper="a3"><span class="pp-paper-btn__icon" style="aspect-ratio:297/420;"></span>A3</button>
+          </div>
+        </div>
+
+        <div class="pp-side-section">
+          <div class="pp-side-label">Orientation</div>
+          <div class="pp-orient-group">
+            <button type="button" class="pp-orient-btn active" data-orient="portrait"><span class="pp-orient-btn__icon"></span>Portrait</button>
+            <button type="button" class="pp-orient-btn" data-orient="landscape"><span class="pp-orient-btn__icon"></span>Landscape</button>
+          </div>
+        </div>
+
+        <div class="pp-side-section">
+          <div class="pp-side-label">Photo Spacing <span id="gap-val">2 mm</span></div>
+          <input type="range" class="pp-range" id="sheet-gap" min="0" max="8" step="0.5" value="2" style="width:100%;">
+        </div>
+
+        <div class="pp-side-section">
+          <div class="pp-side-label">Border &amp; Cut Lines</div>
+          <label class="pp-toggle"><input type="checkbox" id="stroke-enable"> Solid border around each photo</label>
+          <div class="pp-stroke-controls hidden" id="stroke-controls">
+            <input type="color" id="stroke-color" value="#0F172A">
+            <input type="range" class="pp-range" id="stroke-width" min="1" max="8" step="0.5" value="2">
+            <span id="stroke-width-val">2px</span>
+          </div>
+          <label class="pp-toggle" style="margin-top:8px;"><input type="checkbox" id="cutline-enable" checked> Dashed cutting guide lines</label>
+        </div>
+
+        <div class="pp-side-section">
+          <div class="pp-side-label">Grid Capacity</div>
+          <div class="pp-side-info" id="grid-info">Calculating…</div>
+        </div>
+
+        <div class="pp-nav" style="margin-top:12px; flex-direction:column;">
+          <button class="btn btn--secondary" data-go="3" style="width:100%;">← Back to Background</button>
+          <button class="btn btn--secondary" id="btn-start-new" style="width:100%;">↻ Start New Batch</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<section class="pp-content">
+  <h2 id="how-to-use">How to Use Passport size Pic Generator</h2>
+  <ol class="pp-steps-explainer">
+    <li><strong>Upload Photos</strong>Add one or multiple photos via click or drag &amp; drop.</li>
+    <li><strong>Crop &amp; Enhance</strong>Pick India (3.5×4.5 cm), USA, EU, or custom dimensions with live brightness &amp; rotation.</li>
+    <li><strong>Remove Background</strong>Use AI Normal, AI HD, or Offline Instant BG Remover and pick any compliant color.</li>
+    <li><strong>Live Print Sheet</strong>Adjust copies, spacing, paper size &amp; borders with real-time 300 DPI preview — download PNG/JPG or print directly.</li>
+  </ol>
+
+  <h2 id="faq">Frequently Asked Questions</h2>
+  <details>
+    <summary>What is the standard passport photo size for India?</summary>
+    <p>The standard size for Indian passport, Aadhaar, PAN card, and most government forms is 3.5 × 4.5 cm (35 × 45 mm). This tool selects it by default.</p>
+  </details>
+  <details>
+    <summary>Are my photos uploaded to any server?</summary>
+    <p>No. Cropping, AI background removal, and 300 DPI sheet generation all execute locally inside your web browser.</p>
+  </details>
+  <details>
+    <summary>How do I print the downloaded sheet at exact size?</summary>
+    <p>In your printer dialog, select the matching paper size (e.g., 4×6 or A4) and choose <strong>Actual Size / 100% Scale</strong> instead of "Fit to Page".</p>
+  </details>
+</section>
+
+<footer class="site-footer">
+  <div>© <span id="footer-year"></span> <strong>Passport size Pic Generator</strong> · All processing happens privately in your browser.</div>
+  <div class="dev-credit">Dev: Kannu Jaat</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+<script type="module">
+/* ============================================================
+   Passport size Pic Generator — Dev: Kannu Jaat
+   - Fixed Browser AI BG Removal (@imgly/background-removal via +esm)
+   - Added Instant Offline Plain-BG Remover (works even on file://)
+   - Live Real-Time 300 DPI Print Sheet Generator (no Generate click)
+   ============================================================ */
+
+let aiRemoveBg = null;
+let aiLoadPromise = null;
+const isFileProtocol = location.protocol === "file:";
+
+// Working ESM CDN endpoints (resolve onnxruntime-web & dependencies properly)
+const BG_LIB_CDNS = [
+  "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm",
+  "https://esm.sh/@imgly/background-removal@1.5.5",
+  "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm"
+];
+
+async function ensureAiLibrary(onStatus) {
+  if (aiRemoveBg) return aiRemoveBg;
+  if (isFileProtocol) {
+    throw new Error("FILE_PROTOCOL");
+  }
+  if (!aiLoadPromise) {
+    aiLoadPromise = (async () => {
+      let lastErr = null;
+      for (const url of BG_LIB_CDNS) {
+        try {
+          if (onStatus) onStatus("Loading AI engine…", 10);
+          const mod = await import(url);
+          const fn = mod.removeBackground || mod.default;
+          if (typeof fn === "function") {
+            aiRemoveBg = fn;
+            return fn;
+          }
+        } catch (err) {
+          console.warn("AI CDN attempt failed:", url, err);
+          lastErr = err;
+        }
+      }
+      aiLoadPromise = null;
+      throw lastErr || new Error("Failed to load AI library from CDNs");
+    })();
+  }
+  return aiLoadPromise;
+}
+
+const state = {
+  persons: [],            // {uid, orig, cropped, bgRemoved, bgSourceMode, final, sizeMM, copies}
+  sizeMM: { w: 35, h: 45 },
+  currentCropIndex: 0,
+  cropper: null,
+  bgColor: "#FFFFFF",
+  bgBusy: false,
+  paper: "4x6",
+  orientation: "portrait",
+  gapMM: 2,
+  cutLines: true,
+  stroke: { enabled: false, color: "#0F172A", widthPx: 2 },
+  latestSheetPNG: "",
+  latestSheetCanvas: null,
+};
+
+const imageCache = new Map();
+let sheetRenderTimer = null;
+let sheetRenderSeq = 0;
+
+const $ = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+$("#footer-year").textContent = new Date().getFullYear();
+
+/* ---------------- Navigation ---------------- */
+async function goToStep(n) {
+  const uploaded = state.persons.filter(p => p.orig);
+  if (n > 1 && uploaded.length === 0) return;
+
+  // If jumping straight to Step 3 or 4 without cropping some photos, auto-center-crop them
+  if (n >= 3) {
+    for (const p of uploaded) {
+      if (!p.cropped) {
+        p.cropped = await autoCenterCrop(p.orig, state.sizeMM);
+        p.sizeMM = { ...state.sizeMM };
+      }
+    }
+  }
+  if (n === 4) {
+    await compositeFinalImages();
+  }
+
+  $$(".pp-panel").forEach(p => p.classList.add("hidden"));
+  $(`#step-${n}`).classList.remove("hidden");
+  $$(".pp-step").forEach(s => {
+    const step = +s.dataset.step;
+    s.classList.toggle("active", step === n);
+    s.classList.toggle("done", step < n);
+  });
+
+  if (n === 2) startCropFor(0);
+  if (n === 3) renderBgStep();
+  if (n === 4) {
+    renderPrintStep();
+    scheduleLiveSheet(true);
+  }
+}
+
+$$(".pp-step, [data-go]").forEach(el => {
+  el.addEventListener("click", () => {
+    const target = +(el.dataset.go || el.dataset.step);
+    if (target) goToStep(target);
+  });
+});
+
+async function autoCenterCrop(dataURL, sizeMM) {
+  const img = await loadImage(dataURL);
+  const targetRatio = sizeMM.w / sizeMM.h;
+  const imgRatio = img.width / img.height;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (imgRatio > targetRatio) {
+    sw = img.height * targetRatio;
+    sx = (img.width - sw) / 2;
+  } else {
+    sh = img.width / targetRatio;
+    sy = (img.height - sh) / 2;
+  }
+  const c = document.createElement("canvas");
+  const maxDim = 1600;
+  const scale = Math.min(1, maxDim / Math.max(sw, sh));
+  c.width = Math.round(sw * scale);
+  c.height = Math.round(sh * scale);
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
+}
+
+/* ---------------- Step 1: Upload ---------------- */
+const uploadGrid = $("#upload-grid");
+let personSeq = 0;
+
+function fileToDataURL(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function slotTemplate() {
+  return `
+    <input type="file" accept="image/*" class="pp-upload-input" multiple>
+    <div class="pp-upload-placeholder">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <div>Upload Photo</div>
+    </div>
+    <img class="pp-upload-thumb hidden" alt="Uploaded photo">
+    <button type="button" class="pp-upload-remove hidden" aria-label="Remove photo">&times;</button>`;
+}
+
+const addTile = document.createElement("div");
+addTile.className = "pp-upload-slot pp-upload-slot--add";
+addTile.innerHTML = `
+  <input type="file" accept="image/*" class="pp-upload-input" multiple>
+  <div class="pp-upload-placeholder">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <div>Add Photo</div>
+  </div>`;
+uploadGrid.appendChild(addTile);
+bindUploadInput(addTile.querySelector(".pp-upload-input"));
+
+function addUploadSlot() {
+  const slot = document.createElement("div");
+  slot.className = "pp-upload-slot";
+  slot.innerHTML = slotTemplate();
+  uploadGrid.insertBefore(slot, addTile);
+  bindUploadInput(slot.querySelector(".pp-upload-input"));
+  bindRemove(slot.querySelector(".pp-upload-remove"));
+  return slot;
+}
+addUploadSlot();
+
+function bindUploadInput(input) {
+  input.addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length) await handleFileSelection(files);
+    e.target.value = "";
+  });
+}
+
+function bindRemove(btn) {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const slotEl = btn.closest(".pp-upload-slot");
+    const uid = +slotEl.dataset.personUid;
+    const removed = state.persons.find(p => p.uid === uid);
+    if (removed && removed.bgRemoved && removed.bgRemoved.startsWith("blob:")) {
+      URL.revokeObjectURL(removed.bgRemoved);
+    }
+    state.persons = state.persons.filter(p => p.uid !== uid);
+    slotEl.remove();
+    if (!uploadGrid.querySelector(".pp-upload-slot:not(.pp-upload-slot--add)")) {
+      addUploadSlot();
+    }
+    updateUploadNextBtn();
+  });
+}
+
+function findEmptySlotElement() {
+  return [...uploadGrid.querySelectorAll(".pp-upload-slot:not(.pp-upload-slot--add)")].find(s => !s.dataset.personUid);
+}
+
+async function assignFileToSlot(slotEl, file) {
+  const dataURL = await fileToDataURL(file);
+  const uid = ++personSeq;
+  state.persons.push({ uid, orig: dataURL, copies: 6 });
+  slotEl.dataset.personUid = uid;
+  const thumb = slotEl.querySelector(".pp-upload-thumb");
+  thumb.src = dataURL;
+  thumb.classList.remove("hidden");
+  slotEl.querySelector(".pp-upload-placeholder").classList.add("hidden");
+  slotEl.querySelector(".pp-upload-remove").classList.remove("hidden");
+}
+
+async function handleFileSelection(files) {
+  const imageFiles = files.filter(f => f.type.startsWith("image/"));
+  for (const file of imageFiles) {
+    try {
+      const slot = findEmptySlotElement() || addUploadSlot();
+      await assignFileToSlot(slot, file);
+    } catch (err) {
+      console.error("Failed to add photo:", err);
+    }
+  }
+  updateUploadNextBtn();
+}
+
+function updateUploadNextBtn() {
+  $("#btn-next-1").disabled = state.persons.filter(p => p.orig).length === 0;
+}
+$("#btn-next-1").addEventListener("click", () => goToStep(2));
+
+["dragenter", "dragover"].forEach(evt => uploadGrid.addEventListener(evt, (e) => {
+  e.preventDefault();
+  uploadGrid.classList.add("dragover");
+}));
+["dragleave", "drop"].forEach(evt => uploadGrid.addEventListener(evt, (e) => {
+  e.preventDefault();
+  uploadGrid.classList.remove("dragover");
+}));
+uploadGrid.addEventListener("drop", async (e) => {
+  const files = Array.from(e.dataTransfer?.files || []);
+  if (files.length) await handleFileSelection(files);
+});
+
+/* ---------------- Step 2: Crop ---------------- */
+const sizeSelect = $("#size-select");
+const customSizeRow = $("#custom-size-row");
+sizeSelect.addEventListener("change", () => {
+  customSizeRow.classList.toggle("hidden", sizeSelect.value !== "custom");
+  applySizeToCropper();
+});
+["cust-w", "cust-h", "cust-unit"].forEach(id => $("#" + id).addEventListener("input", applySizeToCropper));
+
+function currentSizeMM() {
+  if (sizeSelect.value === "custom") {
+    const w = parseFloat($("#cust-w").value) || 3.5;
+    const h = parseFloat($("#cust-h").value) || 4.5;
+    const unit = $("#cust-unit").value;
+    const toMM = unit === "cm" ? 10 : unit === "in" ? 25.4 : 1;
+    return { w: w * toMM, h: h * toMM };
+  }
+  const [w, h, unit] = sizeSelect.value.split("|");
+  const toMM = unit === "cm" ? 10 : unit === "in" ? 25.4 : 1;
+  return { w: parseFloat(w) * toMM, h: parseFloat(h) * toMM };
+}
+
+function applySizeToCropper() {
+  state.sizeMM = currentSizeMM();
+  if (state.cropper) state.cropper.setAspectRatio(state.sizeMM.w / state.sizeMM.h);
+}
+
+function currentFilterCSS() {
+  const b = $("#sl-bright").value, c = $("#sl-contrast").value, s = $("#sl-sat").value;
+  return `brightness(${b}) contrast(${c}) saturate(${s})`;
+}
+
+function applyLiveFilterPreview() {
+  const filter = currentFilterCSS();
+  $$(".cropper-container img").forEach(img => { img.style.filter = filter; });
+}
+
+function renderCropTabs(orderedPersons) {
+  const wrap = $("#crop-person-tabs");
+  if (orderedPersons.length <= 1) {
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.innerHTML = orderedPersons.map((p, i) => `
+    <button type="button" class="pp-person-tab ${i === state.currentCropIndex ? "active" : (p.cropped ? "done" : "")}" data-ci="${i}">
+      ${p.cropped && i !== state.currentCropIndex ? "✓ " : ""}Person ${i + 1}
+    </button>`).join("");
+  wrap.querySelectorAll("button").forEach(b => b.addEventListener("click", () => startCropFor(+b.dataset.ci)));
+}
+
+function startCropFor(index) {
+  state.currentCropIndex = index;
+  const orderedPersons = state.persons.filter(p => p.orig);
+  const p = orderedPersons[index];
+  if (!p) { goToStep(3); return; }
+
+  $("#crop-label").textContent = `Person ${index + 1} of ${orderedPersons.length}`;
+  renderCropTabs(orderedPersons);
+
+  const img = $("#crop-img");
+  if (state.cropper) { state.cropper.destroy(); state.cropper = null; }
+  img.src = p.orig;
+  img.onload = () => {
+    state.cropper = new Cropper(img, {
+      aspectRatio: state.sizeMM.w / state.sizeMM.h,
+      viewMode: 1,
+      dragMode: "move",
+      autoCropArea: 0.88,
+      background: false,
+      ready() { applyLiveFilterPreview(); },
+    });
+  };
+  ["rotate", "bright", "contrast", "sat"].forEach(k => {
+    const def = k === "rotate" ? 0 : 1;
+    $("#sl-" + k).value = def;
+    $("#sl-" + k + "-val").textContent = k === "rotate" ? "0°" : "1.00";
+  });
+}
+
+$$(".pp-crop-tools button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (!state.cropper) return;
+    const act = btn.dataset.act;
+    if (act === "zin") state.cropper.zoom(0.1);
+    if (act === "zout") state.cropper.zoom(-0.1);
+    if (act === "rl") state.cropper.rotate(-90);
+    if (act === "rr") state.cropper.rotate(90);
+    if (act === "reset") state.cropper.reset();
+    applyLiveFilterPreview();
+  });
+});
+
+$("#sl-rotate").addEventListener("input", (e) => {
+  $("#sl-rotate-val").textContent = e.target.value + "°";
+  if (state.cropper) state.cropper.rotateTo(+e.target.value);
+});
+["bright", "contrast", "sat"].forEach(k => {
+  $("#sl-" + k).addEventListener("input", (e) => {
+    $("#sl-" + k + "-val").textContent = (+e.target.value).toFixed(2);
+    applyLiveFilterPreview();
+  });
+});
+
+$("#btn-crop-done").addEventListener("click", () => {
+  if (!state.cropper) return;
+  const cropCanvas = getHighQualityCroppedCanvas();
+  const out = document.createElement("canvas");
+  out.width = cropCanvas.width;
+  out.height = cropCanvas.height;
+  const ctx = out.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.filter = currentFilterCSS();
+  ctx.drawImage(cropCanvas, 0, 0);
+
+  const orderedPersons = state.persons.filter(p => p.orig);
+  const p = orderedPersons[state.currentCropIndex];
+  p.cropped = out.toDataURL("image/png");
+  p.bgRemoved = null;
+  p.final = null;
+  p.sizeMM = { ...state.sizeMM };
+
+  const next = state.currentCropIndex + 1;
+  if (next < orderedPersons.length) startCropFor(next);
+  else goToStep(3);
+});
+
+function getHighQualityCroppedCanvas() {
+  const MAX_DIM = 2000;
+  const natural = state.cropper.getCroppedCanvas({ imageSmoothingQuality: "high" });
+  if (Math.max(natural.width, natural.height) <= MAX_DIM) return natural;
+  const scale = MAX_DIM / Math.max(natural.width, natural.height);
+  const resized = document.createElement("canvas");
+  resized.width = Math.round(natural.width * scale);
+  resized.height = Math.round(natural.height * scale);
+  const rctx = resized.getContext("2d");
+  rctx.imageSmoothingEnabled = true;
+  rctx.imageSmoothingQuality = "high";
+  rctx.drawImage(natural, 0, 0, resized.width, resized.height);
+  return resized;
+}
+
+/* ---------------- Step 3: Background Remover (Working AI + Offline Instant) ---------------- */
+function croppedPersons() { return state.persons.filter(p => p.cropped); }
+
+function renderBgStep() {
+  const row = $("#bg-persons-row");
+  row.innerHTML = "";
+  const persons = croppedPersons();
+  let anyRemoved = false;
+
+  persons.forEach((p, i) => {
+    if (p.bgRemoved) anyRemoved = true;
+    const div = document.createElement("div");
+    div.className = "pp-bg-person";
+    div.innerHTML = `
+      <div class="pp-bg-person__frame">
+        <img src="${p.bgRemoved || p.cropped}" alt="Person ${i + 1} preview">
+        <span class="pp-bg-person__badge ${p.bgRemoved ? "done" : ""}">${p.bgRemoved ? "✓ BG Removed" : "Original"}</span>
+      </div>
+      <div class="pp-bg-person__label">Person ${i + 1}</div>`;
+    row.appendChild(div);
+  });
+
+  $("#btn-bg-restore").classList.toggle("hidden", !anyRemoved);
+  applyBgColorPreview();
+}
+
+function setBgProgress(text, pct = null, type = "") {
+  const box = $("#bg-progress");
+  box.classList.remove("hidden", "error", "success");
+  if (type) box.classList.add(type);
+  $("#bg-status-text").textContent = text;
+  $("#bg-status-pct").textContent = pct !== null ? `${pct}%` : "";
+  if (pct !== null) $("#bg-progress-fill").style.width = `${Math.max(4, Math.min(100, pct))}%`;
+}
+
+function setBgButtonsDisabled(disabled) {
+  state.bgBusy = disabled;
+  ["#btn-bg-normal", "#btn-bg-hd", "#btn-bg-instant"].forEach(s => {
+    $(s).disabled = disabled;
+  });
+}
+
+$("#btn-bg-normal").addEventListener("click", () => runAiBgRemoval("fast"));
+$("#btn-bg-hd").addEventListener("click", () => runAiBgRemoval("high"));
+$("#btn-bg-instant").addEventListener("click", () => {
+  $$(".pp-bg-mode-btn").forEach(b => b.classList.remove("active"));
+  $("#btn-bg-instant").classList.add("active");
+  $("#instant-ctrl").classList.remove("hidden");
+  runInstantBgRemoval(+$("#instant-tolerance").value);
+});
+
+$("#instant-tolerance").addEventListener("input", (e) => {
+  $("#instant-tolerance-val").textContent = e.target.value;
+  runInstantBgRemoval(+e.target.value);
+});
+
+$("#btn-bg-restore").addEventListener("click", () => {
+  croppedPersons().forEach(p => {
+    if (p.bgRemoved && p.bgRemoved.startsWith("blob:")) URL.revokeObjectURL(p.bgRemoved);
+    p.bgRemoved = null;
+  });
+  $$(".pp-bg-mode-btn").forEach(b => b.classList.remove("active"));
+  $("#instant-ctrl").classList.add("hidden");
+  $("#bg-progress").classList.add("hidden");
+  renderBgStep();
+});
+
+async function dataURLToBlob(dataURL) {
+  const res = await fetch(dataURL);
+  return res.blob();
+}
+
+async function runAiBgRemoval(quality) {
+  if (state.bgBusy) return;
+  $$(".pp-bg-mode-btn").forEach(b => b.classList.remove("active"));
+  $(quality === "high" ? "#btn-bg-hd" : "#btn-bg-normal").classList.add("active");
+  $("#instant-ctrl").classList.add("hidden");
+
+  setBgButtonsDisabled(true);
+  setBgProgress("Initializing AI background remover…", 8);
+
+  try {
+    const removeBgFn = await ensureAiLibrary((msg, pct) => setBgProgress(msg, pct));
+    const persons = croppedPersons();
+    const modelName = quality === "high" ? "isnet_fp16" : "isnet_quint8";
+
+    for (let i = 0; i < persons.length; i++) {
+      const p = persons[i];
+      setBgProgress(`Processing Person ${i + 1} of ${persons.length} (${quality === "high" ? "HD" : "Fast"} AI)…`, 15);
+      const blobInput = await dataURLToBlob(p.cropped);
+
+      let resultBlob;
+      try {
+        resultBlob = await removeBgFn(blobInput, {
+          model: modelName,
+          output: { format: "image/png", quality: 1 },
+          progress: (key, current, total) => {
+            if (total > 0) {
+              const pct = Math.round((current / total) * 100);
+              const label = key.includes("fetch") ? "Downloading AI model (cached after 1st run)" : `Removing BG — Person ${i + 1}/${persons.length}`;
+              setBgProgress(label, pct);
+            }
+          }
+        });
+      } catch (modelErr) {
+        // Fallback without explicit model parameter if library version uses default
+        console.warn("Retrying AI BG removal with default model config:", modelErr);
+        resultBlob = await removeBgFn(blobInput);
+      }
+
+      if (p.bgRemoved && p.bgRemoved.startsWith("blob:")) URL.revokeObjectURL(p.bgRemoved);
+      p.bgRemoved = URL.createObjectURL(resultBlob);
+      renderBgStep();
+    }
+
+    setBgProgress("✓ Background removed cleanly! Pick any color on the right.", null, "success");
+  } catch (err) {
+    console.error("AI BG removal error:", err);
+    if (err && err.message === "FILE_PROTOCOL") {
+      setBgProgress("Local file (file://) blocks AI CDN. Switching to Instant Offline BG Remover — or host on Live Server / https:// for AI HD.", null, "error");
+      $("#instant-ctrl").classList.remove("hidden");
+      $("#btn-bg-instant").classList.add("active");
+      await runInstantBgRemoval(+$("#instant-tolerance").value);
+    } else {
+      setBgProgress("AI engine couldn't load (network/CORS). Try 'Instant BG (Offline)' or check your internet connection.", null, "error");
+    }
+  } finally {
+    setBgButtonsDisabled(false);
+  }
+}
+
+// Offline Edge-Aware Flood-Fill Background Remover (zero network required)
+async function runInstantBgRemoval(tolerance = 40) {
+  const persons = croppedPersons();
+  for (const p of persons) {
+    const img = await loadImage(p.cropped);
+    const w = img.width, h = img.height;
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    // Sample average background color from top corners & upper borders
+    const samplePts = [
+      [2, 2], [w - 3, 2], [Math.floor(w * 0.15), 2], [Math.floor(w * 0.85), 2],
+      [2, Math.floor(h * 0.2)], [w - 3, Math.floor(h * 0.2)]
+    ];
+    let sr = 0, sg = 0, sb = 0;
+    for (const [sx, sy] of samplePts) {
+      const idx = (sy * w + sx) * 4;
+      sr += data[idx]; sg += data[idx + 1]; sb += data[idx + 2];
+    }
+    sr /= samplePts.length; sg /= samplePts.length; sb /= samplePts.length;
+
+    const visited = new Uint8Array(w * h);
+    const bgMask = new Uint8Array(w * h);
+    const queue = new Int32Array(w * h);
+    let head = 0, tail = 0;
+
+    const tolSq = (tolerance * 2.2) * (tolerance * 2.2);
+    const colorDistSq = (idx) => {
+      const dr = data[idx] - sr;
+      const dg = data[idx + 1] - sg;
+      const db = data[idx + 2] - sb;
+      return dr * dr + dg * dg + db * db;
+    };
+
+    const seed = (x, y) => {
+      const pos = y * w + x;
+      if (!visited[pos]) {
+        visited[pos] = 1;
+        if (colorDistSq(pos * 4) <= tolSq * 1.4) {
+          queue[tail++] = pos;
+          bgMask[pos] = 1;
+        }
+      }
+    };
+
+    // Seed along top, left, and right edges (leave bottom center protected for shoulders)
+    for (let x = 0; x < w; x++) seed(x, 0);
+    for (let y = 0; y < Math.floor(h * 0.85); y++) { seed(0, y); seed(w - 1, y); }
+
+    while (head < tail) {
+      const pos = queue[head++];
+      const x = pos % w;
+      const y = (pos - x) / w;
+      const neighbors = [
+        x > 0 ? pos - 1 : -1,
+        x < w - 1 ? pos + 1 : -1,
+        y > 0 ? pos - w : -1,
+        y < h - 1 ? pos + w : -1
+      ];
+      for (let k = 0; k < 4; k++) {
+        const np = neighbors[k];
+        if (np >= 0 && !visited[np]) {
+          visited[np] = 1;
+          if (colorDistSq(np * 4) <= tolSq) {
+            bgMask[np] = 1;
+            queue[tail++] = np;
+          }
+        }
+      }
+    }
+
+    // Apply soft alpha feathering on edges
+    for (let i = 0; i < w * h; i++) {
+      if (bgMask[i]) {
+        data[i * 4 + 3] = 0;
+      } else {
+        const x = i % w, y = (i - x) / w;
+        if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+          const adjBg = bgMask[i - 1] + bgMask[i + 1] + bgMask[i - w] + bgMask[i + w];
+          if (adjBg >= 2) data[i * 4 + 3] = 110;
+          else if (adjBg === 1) data[i * 4 + 3] = 195;
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    if (p.bgRemoved && p.bgRemoved.startsWith("blob:")) URL.revokeObjectURL(p.bgRemoved);
+    p.bgRemoved = canvas.toDataURL("image/png");
+  }
+
+  renderBgStep();
+  setBgProgress("✓ Instant BG applied! Adjust Sensitivity slider if needed.", null, "success");
+}
+
+/* Color Picker Logic */
+$("#color-bar").addEventListener("click", (e) => {
+  const btn = e.target.closest(".pp-color-btn");
+  if (!btn) return;
+  $$(".pp-color-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const bg = btn.dataset.bg;
+  $("#hex-panel").classList.toggle("show", bg === "custom");
+  state.bgColor = bg !== "custom" ? bg : ("#" + $("#hex-input").value);
+  applyBgColorPreview();
+});
+
+$("#hex-input").addEventListener("input", (e) => {
+  const v = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
+  e.target.value = v;
+  if (v.length === 6) {
+    $("#hex-preview").style.background = "#" + v;
+    $("#custom-color-picker").value = "#" + v;
+    state.bgColor = "#" + v;
+    applyBgColorPreview();
+  }
+});
+
+$("#custom-color-picker").addEventListener("input", (e) => {
+  const v = e.target.value.slice(1).toUpperCase();
+  $("#hex-input").value = v;
+  $("#hex-preview").style.background = e.target.value;
+  state.bgColor = e.target.value;
+  applyBgColorPreview();
+});
+
+$$(".pp-hex-tab").forEach(tab => tab.addEventListener("click", () => {
+  $$(".pp-hex-tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  $$(".pp-hex-content").forEach(c => c.classList.remove("active"));
+  $(`[data-ctab-content="${tab.dataset.ctab}"]`).classList.add("active");
+}));
+
+const presetColors = ["#FFFFFF", "#0066CC", "#87CEEB", "#DC2626", "#E2E8F0", "#FACC15", "#2563EB", "#06B6D4", "#0F172A", "#10B981"];
+$("#hex-presets").innerHTML = presetColors.map(c => `<div style="background:${c}" data-c="${c}"></div>`).join("");
+$("#hex-presets").addEventListener("click", (e) => {
+  const c = e.target.dataset.c;
+  if (!c) return;
+  $("#hex-input").value = c.slice(1);
+  $("#hex-preview").style.background = c;
+  $("#custom-color-picker").value = c;
+  state.bgColor = c;
+  applyBgColorPreview();
+});
+
+function applyBgColorPreview() {
+  $$(".pp-bg-person__frame").forEach(frame => {
+    frame.style.background = state.bgColor === "none" ? "" : state.bgColor;
+  });
+}
+
+$("#btn-next-3").addEventListener("click", () => goToStep(4));
+
+async function compositeFinalImages() {
+  for (const p of croppedPersons()) {
+    const src = p.bgRemoved || p.cropped;
+    const img = await loadImage(src);
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (state.bgColor !== "none") {
+      ctx.fillStyle = state.bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(img, 0, 0);
+    p.final = canvas.toDataURL("image/png");
+  }
+}
+
+function loadImage(src) {
+  if (imageCache.has(src)) return Promise.resolve(imageCache.get(src));
+  return new Promise((res, rej) => {
+    const i = new Image();
+    i.crossOrigin = "anonymous";
+    i.onload = () => {
+      if (src.startsWith("data:")) imageCache.set(src, i);
+      res(i);
+    };
+    i.onerror = rej;
+    i.src = src;
+  });
+}
+
+/* ---------------- Step 4: Live Auto-Generating Print Sheet ---------------- */
+const paperSizesMM = {
+  "4x6": { w: 4 * 25.4, h: 6 * 25.4 },
+  "5x7": { w: 5 * 25.4, h: 7 * 25.4 },
+  "a4":  { w: 210, h: 297 },
+  "a3":  { w: 297, h: 420 },
+};
+
+const DPI = 300;
+const SHEET_MARGIN_MM = 3;
+function mmToPx(mm) { return Math.round((mm / 25.4) * DPI); }
+
+function computeGrid() {
+  const paper = paperSizesMM[state.paper];
+  let paperWmm = paper.w, paperHmm = paper.h;
+  if (state.orientation === "landscape") [paperWmm, paperHmm] = [paperHmm, paperWmm];
+  const paperW = mmToPx(paperWmm), paperH = mmToPx(paperHmm);
+  const p0 = croppedPersons()[0];
+  const sizeMM = (p0 && p0.sizeMM) || state.sizeMM;
+  const photoW = mmToPx(sizeMM.w), photoH = mmToPx(sizeMM.h);
+  const margin = mmToPx(SHEET_MARGIN_MM);
+  const gap = mmToPx(state.gapMM);
+  const cols = Math.max(1, Math.floor((paperW - 2 * margin + gap) / (photoW + gap)));
+  const rows = Math.max(1, Math.floor((paperH - 2 * margin + gap) / (photoH + gap)));
+  return { paperW, paperH, photoW, photoH, margin, gap, cols, rows, total: cols * rows };
+}
+
+function updateGridInfo() {
+  const totalCopies = croppedPersons().reduce((s, p) => s + p.copies, 0);
+  const g = computeGrid();
+  $("#grid-info").textContent = `${g.cols} × ${g.rows} grid (${state.orientation}) — max ${g.total} photos on ${state.paper.toUpperCase()}`;
+  $("#summary-meta").textContent = `${Math.min(totalCopies, g.total)} of ${totalCopies} photo${totalCopies !== 1 ? "s" : ""} · ${state.paper.toUpperCase()} ${state.orientation} · 300 DPI`;
+
+  const warn = $("#overflow-warn");
+  if (totalCopies > g.total) {
+    warn.classList.remove("hidden");
+    warn.textContent = `⚠ ${state.paper.toUpperCase()} (${state.orientation}) fits max ${g.total} photos. ${totalCopies - g.total} extra photo(s) won't fit — switch to Landscape or A4 to fit more.`;
+  } else {
+    warn.classList.add("hidden");
+  }
+}
+
+function renderPrintStep() {
+  const row = $("#print-persons");
+  row.innerHTML = "";
+  croppedPersons().forEach((p, i) => {
+    const div = document.createElement("div");
+    div.className = "pp-print-person";
+    div.innerHTML = `
+      <img src="${p.final || p.cropped}" alt="Person ${i + 1} final photo">
+      <div class="pp-print-person__copies">
+        <button type="button" data-i="${i}" data-d="-1" aria-label="Decrease copies">−</button>
+        <span id="copy-${i}">${p.copies}</span>
+        <button type="button" data-i="${i}" data-d="1" aria-label="Increase copies">+</button>
+      </div>`;
+    row.appendChild(div);
+  });
+
+  row.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    const i = +btn.dataset.i, d = +btn.dataset.d;
+    const p = croppedPersons()[i];
+    p.copies = Math.max(1, Math.min(60, p.copies + d));
+    $("#copy-" + i).textContent = p.copies;
+    scheduleLiveSheet();
+  }));
+
+  updateGridInfo();
+}
+
+// Auto-fill sheet evenly across uploaded people
+$("#btn-autofill").addEventListener("click", () => {
+  const persons = croppedPersons();
+  if (!persons.length) return;
+  const g = computeGrid();
+  const base = Math.max(1, Math.floor(g.total / persons.length));
+  let rem = Math.max(0, g.total - base * persons.length);
+  persons.forEach((p, idx) => {
+    p.copies = base + (rem > 0 ? 1 : 0);
+    if (rem > 0) rem--;
+    const span = $("#copy-" + idx);
+    if (span) span.textContent = p.copies;
+  });
+  scheduleLiveSheet(true);
+});
+
+$$(".pp-paper-btn").forEach(btn => btn.addEventListener("click", () => {
+  $$(".pp-paper-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.paper = btn.dataset.paper;
+  scheduleLiveSheet(true);
+}));
+
+$$(".pp-orient-btn").forEach(btn => btn.addEventListener("click", () => {
+  $$(".pp-orient-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.orientation = btn.dataset.orient;
+  scheduleLiveSheet(true);
+}));
+
+$("#sheet-gap").addEventListener("input", (e) => {
+  state.gapMM = +e.target.value;
+  $("#gap-val").textContent = `${state.gapMM} mm`;
+  scheduleLiveSheet();
+});
+
+$("#stroke-enable").addEventListener("change", (e) => {
+  state.stroke.enabled = e.target.checked;
+  $("#stroke-controls").classList.toggle("hidden", !e.target.checked);
+  scheduleLiveSheet(true);
+});
+
+$("#stroke-color").addEventListener("input", (e) => {
+  state.stroke.color = e.target.value;
+  scheduleLiveSheet();
+});
+
+$("#stroke-width").addEventListener("input", (e) => {
+  state.stroke.widthPx = +e.target.value;
+  $("#stroke-width-val").textContent = `${e.target.value}px`;
+  scheduleLiveSheet();
+});
+
+$("#cutline-enable").addEventListener("change", (e) => {
+  state.cutLines = e.target.checked;
+  scheduleLiveSheet(true);
+});
+
+function scheduleLiveSheet(immediate = false) {
+  updateGridInfo();
+  clearTimeout(sheetRenderTimer);
+  sheetRenderTimer = setTimeout(() => generateLiveSheet(), immediate ? 0 : 70);
+}
+
+async function generateLiveSheet() {
+  const mySeq = ++sheetRenderSeq;
+  const g = computeGrid();
+  const canvas = $("#sheet-canvas");
+  canvas.width = g.paperW;
+  canvas.height = g.paperH;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const persons = croppedPersons();
+  const queue = [];
+  persons.forEach(p => {
+    for (let i = 0; i < p.copies; i++) queue.push(p.final || p.cropped);
+  });
+
+  const gridW = g.cols * g.photoW + (g.cols - 1) * g.gap;
+  const gridH = g.rows * g.photoH + (g.rows - 1) * g.gap;
+  const startX = Math.round((g.paperW - gridW) / 2);
+  const startY = Math.round((g.paperH - gridH) / 2);
+
+  const imgs = {};
+  for (const src of new Set(queue)) {
+    imgs[src] = await loadImage(src);
+    if (mySeq !== sheetRenderSeq) return; // superseded by newer live change
+  }
+
+  let qi = 0;
+  for (let r = 0; r < g.rows; r++) {
+    for (let c = 0; c < g.cols; c++) {
+      if (qi >= queue.length) break;
+      const src = queue[qi++];
+      const x = startX + c * (g.photoW + g.gap);
+      const y = startY + r * (g.photoH + g.gap);
+      ctx.drawImage(imgs[src], x, y, g.photoW, g.photoH);
+
+      if (state.stroke.enabled) {
+        const lw = state.stroke.widthPx * 2; // crisp at 300 DPI
+        ctx.strokeStyle = state.stroke.color;
+        ctx.lineWidth = lw;
+        ctx.setLineDash([]);
+        ctx.strokeRect(x + lw / 2, y + lw / 2, g.photoW - lw, g.photoH - lw);
+      } else if (state.cutLines) {
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(x, y, g.photoW, g.photoH);
+      }
+    }
+  }
+
+  state.latestSheetCanvas = canvas;
+  state.latestSheetPNG = canvas.toDataURL("image/png");
+  $("#sheet-img").src = state.latestSheetPNG;
+}
+
+$("#btn-dl-png").addEventListener("click", () => {
+  if (!state.latestSheetPNG) return;
+  const a = document.createElement("a");
+  a.href = state.latestSheetPNG;
+  a.download = `passport-sheet-${state.paper}-${state.orientation}-300dpi.png`;
+  a.click();
+});
+
+$("#btn-dl-jpg").addEventListener("click", () => {
+  if (!state.latestSheetCanvas) return;
+  const a = document.createElement("a");
+  a.href = state.latestSheetCanvas.toDataURL("image/jpeg", 0.96);
+  a.download = `passport-sheet-${state.paper}-${state.orientation}-300dpi.jpg`;
+  a.click();
+});
+
+$("#btn-print-sheet").addEventListener("click", () => window.print());
+$("#btn-start-new").addEventListener("click", resetTool);
+
+function resetTool() {
+  state.persons.forEach(p => {
+    if (p.bgRemoved && p.bgRemoved.startsWith("blob:")) URL.revokeObjectURL(p.bgRemoved);
+  });
+  state.persons = [];
+  if (state.cropper) { state.cropper.destroy(); state.cropper = null; }
+  state.bgColor = "#FFFFFF";
+  state.paper = "4x6";
+  state.orientation = "portrait";
+  state.gapMM = 2;
+  state.cutLines = true;
+  state.stroke = { enabled: false, color: "#0F172A", widthPx: 2 };
+
+  uploadGrid.querySelectorAll(".pp-upload-slot:not(.pp-upload-slot--add)").forEach(s => s.remove());
+  addUploadSlot();
+  updateUploadNextBtn();
+
+  $$(".pp-bg-mode-btn").forEach(b => b.classList.remove("active"));
+  $("#instant-ctrl").classList.add("hidden");
+  $("#bg-progress").classList.add("hidden");
+  $$(".pp-color-btn").forEach(b => b.classList.remove("active"));
+  $('.pp-color-btn[data-bg="#FFFFFF"]').classList.add("active");
+  $("#hex-panel").classList.remove("show");
+  $("#stroke-enable").checked = false;
+  $("#stroke-controls").classList.add("hidden");
+  $("#cutline-enable").checked = true;
+  $("#sheet-gap").value = 2;
+  $("#gap-val").textContent = "2 mm";
+  $$(".pp-paper-btn").forEach(b => b.classList.remove("active"));
+  $('.pp-paper-btn[data-paper="4x6"]').classList.add("active");
+  $$(".pp-orient-btn").forEach(b => b.classList.remove("active"));
+  $('.pp-orient-btn[data-orient="portrait"]').classList.add("active");
+
+  goToStep(1);
+}
+</script>
+</body>
+</html>
