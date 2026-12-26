@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Passport size Pic Generator – Free Online Studio | Dev: Kannu Jaat</title>
-<meta name="description" content="Create multiple passport size photos free in your browser with AI background removal, custom country sizes, and live 300 DPI print sheet preview. Developed by Kannu Jaat.">
-<meta name="keywords" content="Passport size Pic Generator, passport photo maker online, aadhaar photo size, pan card photo, visa photo maker, AI background remover, 3.5x4.5 photo sheet, Kannu Jaat">
+<meta name="description" content="Create multiple passport size photos free in your browser with AI & manual Polygon Lasso background removal, custom saved size presets, and live 300 DPI print sheet preview. Developed by Kannu Jaat.">
+<meta name="keywords" content="Passport size Pic Generator, passport photo maker online, polygon lasso background remover, 3.3x4.3 photo, 3.5x4.5 photo sheet, visa photo maker, Kannu Jaat">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Kannu Jaat">
 
@@ -21,7 +21,7 @@
   "name": "Passport size Pic Generator",
   "applicationCategory": "PhotographyApplication",
   "operatingSystem": "Any (runs in web browser)",
-  "description": "Free client-side tool to create passport, Aadhaar, PAN and visa size photos with AI background removal and live print-ready sheets.",
+  "description": "Free client-side tool to create passport, visa, and ID size photos with AI & manual Polygon Lasso background removal and live 300 DPI print sheets.",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
   "author": {"@type": "Person", "name": "Kannu Jaat"}
 }
@@ -121,7 +121,7 @@ body{
              radial-gradient(circle at 85% 20%, rgba(6,182,212,0.22), transparent 45%),
              linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
   color:#F8FAFC;
-  padding:38px 20px 56px;
+  padding:36px 20px 54px;
 }
 .pp-hero::before{
   content:""; position:absolute; inset:0; opacity:0.09; pointer-events:none;
@@ -142,7 +142,7 @@ body{
   font-family:'Space Grotesk',sans-serif; font-weight:700;
   font-size:clamp(26px,4.2vw,42px); margin:0 0 10px; letter-spacing:-0.02em; line-height:1.15;
 }
-.pp-hero p{font-size:15px; color:#CBD5E1; max-width:600px; margin:0 auto 18px;}
+.pp-hero p{font-size:15px; color:#CBD5E1; max-width:620px; margin:0 auto 18px;}
 .pp-hero__badges{display:flex; justify-content:center; gap:10px; flex-wrap:wrap;}
 .pp-hero__badge{
   font-size:12px; font-weight:600; color:#E2E8F0;
@@ -151,7 +151,7 @@ body{
 }
 
 /* ---------- Main Container & Stepper ---------- */
-.pp-page{max-width:1160px; margin:-32px auto 0; padding:0 16px 48px; position:relative; z-index:2;}
+.pp-page{max-width:1180px; margin:-32px auto 0; padding:0 16px 48px; position:relative; z-index:2;}
 
 .pp-steps{
   display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
@@ -195,15 +195,15 @@ body{
 }
 .pp-panel__head p{margin:0; font-size:13.5px; color:var(--ink-soft);}
 
-.pp-split{display:grid; grid-template-columns:1fr 340px; gap:26px; align-items:start;}
-.pp-split--print{grid-template-columns:1.15fr 360px;}
+.pp-split{display:grid; grid-template-columns:1fr 350px; gap:26px; align-items:start;}
+.pp-split--print{grid-template-columns:1.15fr 370px;}
 @media (max-width:920px){
   .pp-split, .pp-split--print{grid-template-columns:1fr;}
 }
 
 /* ---------- Buttons ---------- */
 .btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
   font-family:inherit; font-size:14px; font-weight:600;
   padding:11px 18px; border-radius:10px;
   border:1px solid transparent; cursor:pointer;
@@ -222,7 +222,12 @@ body{
 .btn--accent:not(:disabled):hover{transform:translateY(-1px); filter:brightness(1.06);}
 .btn--secondary{background:var(--surface); color:var(--ink); border-color:var(--border-strong);}
 .btn--secondary:not(:disabled):hover{background:var(--surface-alt); border-color:var(--blue-500); color:var(--blue-600);}
+.btn--danger{background:#FFF1F2; color:var(--rose-600); border-color:#FECDD3;}
+.btn--danger:not(:disabled):hover{background:#FFE4E6; border-color:var(--rose-600);}
+.btn--success{background:var(--emerald-600); color:#fff;}
+.btn--success:not(:disabled):hover{filter:brightness(1.06);}
 .btn--sm{padding:7px 12px; font-size:12.5px; border-radius:8px;}
+.btn--xs{padding:5px 10px; font-size:12px; border-radius:7px;}
 .pp-nav{display:flex; justify-content:space-between; gap:10px; margin-top:22px;}
 
 /* ---------- Step 1: Upload ---------- */
@@ -272,10 +277,20 @@ body{
   width:100%; padding:10px 12px; border:1px solid var(--border-strong); border-radius:9px;
   font-size:13.5px; background:#fff; color:var(--ink); font-family:inherit; font-weight:500;
 }
-.pp-side-custom{display:flex; gap:6px; align-items:center; margin-top:8px;}
-.pp-side-custom input, .pp-side-custom select{
-  padding:8px; border:1px solid var(--border-strong); border-radius:8px; font-size:13px; width:100%; background:#fff;
+.pp-side-custom-box{
+  margin-top:10px; padding:12px; background:#fff; border:1px solid var(--border);
+  border-radius:10px; display:flex; flex-direction:column; gap:8px;
 }
+.pp-side-custom{display:flex; gap:6px; align-items:center;}
+.pp-side-custom input, .pp-side-custom select, .pp-preset-name-input{
+  padding:8px 9px; border:1px solid var(--border-strong); border-radius:8px; font-size:13px; width:100%; background:#fff; font-family:inherit;
+}
+.pp-preset-actions{display:flex; gap:8px; align-items:center;}
+.pp-saved-preset-bar{
+  margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:#EFF6FF; border:1px solid #BFDBFE; padding:7px 10px; border-radius:8px; font-size:12px; color:#1E40AF; font-weight:600;
+}
+.pp-preset-feedback{font-size:12px; font-weight:600; color:var(--emerald-600); margin-top:4px;}
 
 /* ---------- Step 2: Crop ---------- */
 .pp-person-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
@@ -312,19 +327,20 @@ body{
 
 /* ---------- Step 3: Background ---------- */
 .pp-bg-persons{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px;}
-.pp-bg-person{width:146px; text-align:center;}
+.pp-bg-person{width:154px; text-align:center;}
 .pp-bg-person__frame{
-  width:146px; height:188px; border-radius:10px; border:1px solid var(--border-strong);
+  width:154px; height:196px; border-radius:10px; border:1px solid var(--border-strong);
   background:repeating-conic-gradient(#E2E8F0 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
   overflow:hidden; position:relative; box-shadow:var(--shadow-sm);
 }
 .pp-bg-person__frame img{width:100%; height:100%; object-fit:cover; display:block;}
 .pp-bg-person__badge{
   position:absolute; bottom:6px; left:6px; font-size:10px; font-weight:700;
-  padding:2px 7px; border-radius:99px; background:rgba(15,23,42,0.75); color:#fff;
+  padding:2px 7px; border-radius:99px; background:rgba(15,23,42,0.78); color:#fff;
 }
 .pp-bg-person__badge.done{background:var(--emerald-600);}
-.pp-bg-person__label{font-size:12.5px; font-weight:600; margin-top:7px; color:var(--ink-soft);}
+.pp-bg-person__label{font-size:12.5px; font-weight:600; margin:7px 0 6px; color:var(--ink-soft);}
+.pp-bg-person__edit-btn{width:100%;}
 
 .pp-bg-mode{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;}
 @media (max-width:640px){ .pp-bg-mode{grid-template-columns:1fr;} }
@@ -394,6 +410,97 @@ body{
 .pp-hex-native input{width:100%; height:40px; border:none; cursor:pointer;}
 .pp-hex-presets{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
 .pp-hex-presets div{width:22px; height:22px; border-radius:6px; cursor:pointer; border:1px solid rgba(0,0,0,0.12);}
+
+/* ---------- Manual BG Editor Modal (Polygon Lasso + Brush + Magic Wand) ---------- */
+.me-modal{
+  position:fixed; inset:0; z-index:500;
+  background:rgba(5,11,24,0.82); backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center; padding:14px;
+}
+.me-dialog{
+  width:100%; max-width:1120px; height:min(92vh, 800px);
+  background:var(--navy-950); color:#F8FAFC;
+  border:1px solid rgba(59,130,246,0.32); border-radius:16px;
+  display:flex; flex-direction:column; overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,0.55);
+}
+.me-topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:12px 18px; background:var(--navy-900); border-bottom:1px solid rgba(148,163,184,0.18);
+}
+.me-topbar__title{display:flex; align-items:center; gap:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px;}
+.me-topbar__actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.me-body{display:grid; grid-template-columns:250px 1fr; flex:1; min-height:0;}
+@media (max-width:820px){
+  .me-body{grid-template-columns:1fr; grid-template-rows:auto 1fr;}
+  .me-sidebar{max-height:210px; overflow-y:auto; border-right:none !important; border-bottom:1px solid rgba(148,163,184,0.18);}
+}
+.me-sidebar{
+  background:var(--navy-900); border-right:1px solid rgba(148,163,184,0.18);
+  padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:14px;
+}
+.me-section-title{
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:#94A3B8; margin-bottom:7px;
+}
+.me-tool-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.me-tool-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  padding:10px 6px; border-radius:10px; border:1px solid rgba(148,163,184,0.22);
+  background:rgba(255,255,255,0.04); color:#CBD5E1; cursor:pointer;
+  font-family:inherit; font-size:12px; font-weight:600; transition:all .15s;
+}
+.me-tool-btn:hover{background:rgba(59,130,246,0.14); color:#fff; border-color:rgba(59,130,246,0.5);}
+.me-tool-btn.active{
+  background:linear-gradient(135deg, var(--blue-600), #1D4ED8);
+  color:#fff; border-color:#60A5FA; box-shadow:0 4px 12px rgba(37,99,235,0.45);
+}
+.me-ctrl-row{display:flex; flex-direction:column; gap:5px; margin-bottom:10px;}
+.me-ctrl-row label{display:flex; justify-content:space-between; font-size:12px; color:#CBD5E1; font-weight:500;}
+.me-ctrl-row input[type=range]{width:100%; accent-color:var(--cyan-400); cursor:pointer;}
+.me-tip-box{
+  font-size:11.5px; line-height:1.5; color:#BAE6FD;
+  background:rgba(14,165,233,0.12); border:1px solid rgba(56,189,248,0.25);
+  border-radius:9px; padding:9px 10px;
+}
+.me-preview-pills{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+.me-pill{
+  padding:6px 4px; font-size:11.5px; font-weight:600; border-radius:7px;
+  border:1px solid rgba(148,163,184,0.25); background:rgba(255,255,255,0.05); color:#CBD5E1; cursor:pointer;
+}
+.me-pill.active{background:var(--cyan-500); border-color:var(--cyan-400); color:var(--navy-950);}
+
+.me-workspace{
+  position:relative; display:flex; flex-direction:column; min-height:0;
+  background:radial-gradient(circle at center, #132240 0%, #070E1F 100%);
+}
+.me-lasso-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  padding:8px 14px; background:rgba(37,99,235,0.18); border-bottom:1px solid rgba(59,130,246,0.35);
+  font-size:12.5px; color:#E0F2FE;
+}
+.me-lasso-bar__btns{display:flex; gap:7px; flex-wrap:wrap;}
+.me-canvas-viewport{
+  flex:1; overflow:auto; display:flex; align-items:center; justify-content:center;
+  padding:20px; position:relative; touch-action:none;
+}
+.me-canvas-wrap{
+  position:relative; display:inline-block;
+  box-shadow:0 16px 44px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.18);
+  line-height:0;
+}
+#me-display-canvas{display:block; cursor:crosshair; user-select:none; -webkit-user-select:none;}
+.me-bottombar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:8px 16px; background:var(--navy-900); border-top:1px solid rgba(148,163,184,0.18);
+  font-size:12px; color:#94A3B8;
+}
+.me-zoom-group{display:flex; align-items:center; gap:6px;}
+.me-icon-btn{
+  padding:6px 10px; border-radius:7px; border:1px solid rgba(148,163,184,0.28);
+  background:rgba(255,255,255,0.06); color:#F8FAFC; cursor:pointer; font-weight:600; font-size:12.5px;
+}
+.me-icon-btn:hover:not(:disabled){background:rgba(59,130,246,0.28); border-color:#60A5FA;}
+.me-icon-btn:disabled{opacity:0.4; cursor:not-allowed;}
 
 /* ---------- Step 4: Live Print Sheet ---------- */
 .pp-print-persons{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px;}
@@ -536,11 +643,11 @@ body{
   <div class="pp-hero__inner">
     <span class="pp-hero__eyebrow">Passport size Pic Generator · 300 DPI Print Studio</span>
     <h1>Multiple Passport Size Photo Maker</h1>
-    <p>Upload photos, crop to exact country specs, remove backgrounds with in-browser AI, and get an instant live print sheet — 100% private &amp; free.</p>
+    <p>Upload photos, crop with saved custom presets, remove backgrounds using AI or Polygon Lasso, and get an instant live 300 DPI print sheet.</p>
     <div class="pp-hero__badges">
       <span class="pp-hero__badge">⚡ Live Auto Sheet Preview</span>
-      <span class="pp-hero__badge">✨ AI + Offline BG Remover</span>
-      <span class="pp-hero__badge">🔒 100% Browser Private</span>
+      <span class="pp-hero__badge">✂️ AI + Polygon Lasso Studio</span>
+      <span class="pp-hero__badge">💾 Saved Presets &amp; Paper Cache</span>
     </div>
   </div>
 </section>
@@ -593,21 +700,30 @@ body{
 
       <div class="pp-side-panel">
         <div class="pp-side-section">
-          <div class="pp-side-label">Photo Size Preset</div>
-          <select id="size-select" class="pp-side-select">
-            <option value="3.5|4.5|cm" selected>3.5 × 4.5 cm — India / UK / EU</option>
-            <option value="2|2|in">2 × 2 in — USA / Visa</option>
-            <option value="5|7|cm">5 × 7 cm — Canada</option>
-            <option value="3.3|4.8|cm">3.3 × 4.8 cm — China</option>
-            <option value="3.5|3.5|cm">3.5 × 3.5 cm — Square ID</option>
-            <option value="2.5|3.5|cm">2.5 × 3.5 cm — PAN / Stamp</option>
-            <option value="custom">Custom Size…</option>
-          </select>
-          <div class="pp-side-custom hidden" id="custom-size-row">
-            <input type="number" id="cust-w" value="3.5" step="0.1" min="0.5" aria-label="Width">
-            <span>×</span>
-            <input type="number" id="cust-h" value="4.5" step="0.1" min="0.5" aria-label="Height">
-            <select id="cust-unit" aria-label="Unit"><option value="cm">cm</option><option value="mm">mm</option><option value="in">in</option></select>
+          <div class="pp-side-label">Photo Size Preset <span style="font-size:10px; color:#2563EB;">Auto-Saved</span></div>
+          <select id="size-select" class="pp-side-select"></select>
+
+          <div class="pp-saved-preset-bar hidden" id="saved-preset-bar">
+            <span id="saved-preset-label">Custom Preset</span>
+            <button type="button" class="btn btn--danger btn--xs" id="btn-delete-preset">🗑 Delete</button>
+          </div>
+
+          <div class="pp-side-custom-box hidden" id="custom-size-row">
+            <div class="pp-side-custom">
+              <input type="number" id="cust-w" value="3.5" step="0.1" min="0.5" aria-label="Width" placeholder="Width">
+              <span>×</span>
+              <input type="number" id="cust-h" value="4.5" step="0.1" min="0.5" aria-label="Height" placeholder="Height">
+              <select id="cust-unit" aria-label="Unit">
+                <option value="cm">cm</option>
+                <option value="mm">mm</option>
+                <option value="in">in</option>
+              </select>
+            </div>
+            <input type="text" id="cust-preset-name" class="pp-preset-name-input" placeholder="Preset name (optional, e.g. Exam Form)" maxlength="32">
+            <div class="pp-preset-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="btn-save-preset" style="width:100%;">💾 Save Custom Preset</button>
+            </div>
+            <div class="pp-preset-feedback hidden" id="preset-feedback"></div>
           </div>
         </div>
 
@@ -646,8 +762,8 @@ body{
       <div>
         <div class="pp-panel__head">
           <div>
-            <h2>Background Remover</h2>
-            <p>Remove background with AI (Normal / HD) or use Instant mode for plain studio walls</p>
+            <h2>Background Remover &amp; Manual Editor</h2>
+            <p>Use AI Normal/HD, Instant Offline BG, or click <strong>Manual Edit / Lasso</strong> on any photo for precision cutout</p>
           </div>
           <button type="button" class="btn btn--secondary btn--sm hidden" id="btn-bg-restore">↺ Restore Original</button>
         </div>
@@ -760,7 +876,7 @@ body{
 
       <div class="pp-side-panel">
         <div class="pp-side-section">
-          <div class="pp-side-label">Paper Size</div>
+          <div class="pp-side-label">Paper Size <span style="font-size:10px; color:#2563EB;">Cached</span></div>
           <div class="pp-paper-row">
             <button type="button" class="pp-paper-btn active" data-paper="4x6"><span class="pp-paper-btn__icon" style="aspect-ratio:4/6;"></span>4×6"</button>
             <button type="button" class="pp-paper-btn" data-paper="5x7"><span class="pp-paper-btn__icon" style="aspect-ratio:5/7;"></span>5×7"</button>
@@ -778,8 +894,13 @@ body{
         </div>
 
         <div class="pp-side-section">
+          <div class="pp-side-label">Top Margin <span id="top-margin-val">3 mm</span></div>
+          <input type="range" class="pp-range" id="sheet-top-margin" min="0" max="50" step="0.5" value="3" style="width:100%;">
+        </div>
+
+        <div class="pp-side-section">
           <div class="pp-side-label">Photo Spacing <span id="gap-val">2 mm</span></div>
-          <input type="range" class="pp-range" id="sheet-gap" min="0" max="8" step="0.5" value="2" style="width:100%;">
+          <input type="range" class="pp-range" id="sheet-gap" min="0" max="10" step="0.5" value="2" style="width:100%;">
         </div>
 
         <div class="pp-side-section">
@@ -809,27 +930,151 @@ body{
 </div>
 </main>
 
+<!-- MANUAL BACKGROUND EDITOR MODAL (Polygon Lasso + Eraser + Restore + Magic Wand) -->
+<div class="me-modal hidden" id="manual-editor-modal" role="dialog" aria-modal="true" aria-labelledby="me-title">
+  <div class="me-dialog">
+    <div class="me-topbar">
+      <div class="me-topbar__title">
+        <span>✂️ Manual Background Editor</span>
+        <span id="me-person-tag" style="font-size:12px; color:#7DD3FC; font-weight:600;"></span>
+      </div>
+      <div class="me-topbar__actions">
+        <button type="button" class="me-icon-btn" id="me-undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button type="button" class="me-icon-btn" id="me-redo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+        <button type="button" class="me-icon-btn" id="me-reset-orig" title="Reset to cropped original">↺ Reset Original</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="me-cancel">Cancel</button>
+        <button type="button" class="btn btn--success btn--sm" id="me-save">✓ Apply &amp; Save</button>
+      </div>
+    </div>
+
+    <div class="me-body">
+      <aside class="me-sidebar">
+        <div>
+          <div class="me-section-title">Editing Tools</div>
+          <div class="me-tool-grid">
+            <button type="button" class="me-tool-btn active" data-metool="lasso">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 19 6 16 20 4 15 5 4"/><circle cx="5" cy="4" r="2" fill="currentColor"/><circle cx="19" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="20" r="2" fill="currentColor"/><circle cx="4" cy="15" r="2" fill="currentColor"/></svg>
+              Polygon Lasso
+            </button>
+            <button type="button" class="me-tool-btn" data-metool="eraser">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11.4 20"/></svg>
+              Eraser Brush
+            </button>
+            <button type="button" class="me-tool-btn" data-metool="restore">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+              Restore Brush
+            </button>
+            <button type="button" class="me-tool-btn" data-metool="magic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 4-1 1 5 5 1-1a2.8 2.8 0 0 0-4-4Z"/><path d="m14 5-9.5 9.5a2.1 2.1 0 0 0 3 3L17 8"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 15v4"/><path d="M17 17h4"/></svg>
+              Magic Eraser
+            </button>
+          </div>
+        </div>
+
+        <!-- Lasso Options -->
+        <div id="me-opts-lasso">
+          <div class="me-section-title">Polygon Lasso Settings</div>
+          <div class="me-ctrl-row">
+            <label><span>Edge Feather</span><span id="me-lasso-feather-val">2 px</span></label>
+            <input type="range" id="me-lasso-feather" min="0" max="10" step="1" value="2">
+          </div>
+          <div class="me-tip-box">
+            <strong>How to use:</strong> Click points around the person or area. Click the <strong>green start dot</strong> or <strong>double-click</strong> to close the polygon, then pick Keep Inside or Erase Inside above the canvas. Press <strong>Backspace</strong> to undo last point.
+          </div>
+        </div>
+
+        <!-- Brush Options -->
+        <div id="me-opts-brush" class="hidden">
+          <div class="me-section-title">Brush Settings</div>
+          <div class="me-ctrl-row">
+            <label><span>Brush Size</span><span id="me-brush-size-val">32 px</span></label>
+            <input type="range" id="me-brush-size" min="4" max="140" step="2" value="32">
+          </div>
+          <div class="me-ctrl-row">
+            <label><span>Edge Softness</span><span id="me-brush-soft-val">35%</span></label>
+            <input type="range" id="me-brush-soft" min="0" max="100" step="5" value="35">
+          </div>
+          <div class="me-tip-box" id="me-brush-tip">
+            Drag over background areas to erase manually. Switch to Restore Brush anytime to paint back original details.
+          </div>
+        </div>
+
+        <!-- Magic Eraser Options -->
+        <div id="me-opts-magic" class="hidden">
+          <div class="me-section-title">Magic Eraser Settings</div>
+          <div class="me-ctrl-row">
+            <label><span>Color Tolerance</span><span id="me-magic-tol-val">32</span></label>
+            <input type="range" id="me-magic-tol" min="5" max="90" step="1" value="32">
+          </div>
+          <div class="me-tip-box">
+            Click any background color patch on the photo to erase all connected pixels of similar color instantly.
+          </div>
+        </div>
+
+        <div>
+          <div class="me-section-title">Backdrop Preview</div>
+          <div class="me-preview-pills" id="me-backdrop-pills">
+            <button type="button" class="me-pill active" data-mebg="checker">Grid</button>
+            <button type="button" class="me-pill" data-mebg="color">Selected BG</button>
+            <button type="button" class="me-pill" data-mebg="red">Red Mask</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="me-workspace">
+        <div class="me-lasso-bar" id="me-lasso-bar">
+          <span id="me-lasso-hint">Click on photo to place polygon points (0 points)</span>
+          <div class="me-lasso-bar__btns">
+            <button type="button" class="me-icon-btn hidden" id="me-lasso-undo-pt">← Undo Point</button>
+            <button type="button" class="me-icon-btn hidden" id="me-lasso-close">⬡ Close Loop</button>
+            <button type="button" class="btn btn--primary btn--xs hidden" id="me-lasso-keep">✂️ Keep Inside (Remove BG)</button>
+            <button type="button" class="btn btn--danger btn--xs hidden" id="me-lasso-erase">🧹 Erase Inside</button>
+            <button type="button" class="btn btn--success btn--xs hidden" id="me-lasso-restore">🎨 Restore Inside</button>
+            <button type="button" class="me-icon-btn hidden" id="me-lasso-clear">✕ Clear</button>
+          </div>
+        </div>
+
+        <div class="me-canvas-viewport" id="me-viewport">
+          <div class="me-canvas-wrap">
+            <canvas id="me-display-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="me-bottombar">
+          <span>Shortcuts: Ctrl+Z Undo · Ctrl+Y Redo · Backspace Remove Point · Esc Clear Polygon</span>
+          <div class="me-zoom-group">
+            <button type="button" class="me-icon-btn" id="me-zoom-out">−</button>
+            <span id="me-zoom-val" style="min-width:44px; text-align:center; color:#fff; font-weight:700;">100%</span>
+            <button type="button" class="me-icon-btn" id="me-zoom-in">+</button>
+            <button type="button" class="me-icon-btn" id="me-zoom-fit">Fit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <section class="pp-content">
   <h2 id="how-to-use">How to Use Passport size Pic Generator</h2>
   <ol class="pp-steps-explainer">
     <li><strong>Upload Photos</strong>Add one or multiple photos via click or drag &amp; drop.</li>
-    <li><strong>Crop &amp; Enhance</strong>Pick India (3.5×4.5 cm), USA, EU, or custom dimensions with live brightness &amp; rotation.</li>
-    <li><strong>Remove Background</strong>Use AI Normal, AI HD, or Offline Instant BG Remover and pick any compliant color.</li>
-    <li><strong>Live Print Sheet</strong>Adjust copies, spacing, paper size &amp; borders with real-time 300 DPI preview — download PNG/JPG or print directly.</li>
+    <li><strong>Crop &amp; Save Presets</strong>Pick India (3.5×4.5 cm), 3.3×4.3 cm, USA, or save your own reusable custom size presets.</li>
+    <li><strong>AI + Polygon Lasso BG</strong>Use AI Normal/HD, Instant Offline BG, or open the Manual Editor for Polygon Lasso &amp; brush touch-ups.</li>
+    <li><strong>Live 300 DPI Sheet</strong>Control Top Margin, spacing, borders &amp; paper size (auto-cached) with live preview and instant PNG/JPG download.</li>
   </ol>
 
   <h2 id="faq">Frequently Asked Questions</h2>
   <details>
     <summary>What is the standard passport photo size for India?</summary>
-    <p>The standard size for Indian passport, Aadhaar, PAN card, and most government forms is 3.5 × 4.5 cm (35 × 45 mm). This tool selects it by default.</p>
+    <p>The standard size for Indian passport, PAN card, and most government forms is 3.5 × 4.5 cm (35 × 45 mm). You can also switch directly to 3.3 × 4.3 cm or save any custom preset.</p>
+  </details>
+  <details>
+    <summary>How does the Polygon Lasso background remover work?</summary>
+    <p>In Step 3, click <strong>Manual Edit / Lasso</strong> under any photo. Click points around the person's outline, close the loop by clicking the first green point (or double-clicking), and press <strong>Keep Inside (Remove BG)</strong>. You can then refine edges with the Eraser or Restore Brush.</p>
   </details>
   <details>
     <summary>Are my photos uploaded to any server?</summary>
-    <p>No. Cropping, AI background removal, and 300 DPI sheet generation all execute locally inside your web browser.</p>
-  </details>
-  <details>
-    <summary>How do I print the downloaded sheet at exact size?</summary>
-    <p>In your printer dialog, select the matching paper size (e.g., 4×6 or A4) and choose <strong>Actual Size / 100% Scale</strong> instead of "Fit to Page".</p>
+    <p>No. Cropping, AI/manual background removal, and 300 DPI sheet generation all execute 100% locally inside your web browser.</p>
   </details>
 </section>
 
@@ -842,16 +1087,29 @@ body{
 <script type="module">
 /* ============================================================
    Passport size Pic Generator — Dev: Kannu Jaat
-   - Fixed Browser AI BG Removal (@imgly/background-removal via +esm)
-   - Added Instant Offline Plain-BG Remover (works even on file://)
-   - Live Real-Time 300 DPI Print Sheet Generator (no Generate click)
+   - Working Browser AI BG Removal (@imgly/background-removal via +esm)
+   - Full Manual BG Editor (Polygon Lasso, Eraser, Restore, Magic Eraser)
+   - Saved Custom Size Presets + 3.3x4.3 cm Preset (2nd) + localStorage Cache
+   - Live Real-Time 300 DPI Print Sheet with Top Margin Slider & Paper Cache
    ============================================================ */
+
+const STORAGE_PREFS_KEY = "ppg_user_prefs_v2";
+const STORAGE_PRESETS_KEY = "ppg_custom_size_presets_v2";
+
+const BUILTIN_SIZE_PRESETS = [
+  { value: "3.5|4.5|cm", label: "3.5 × 4.5 cm — India / UK / EU" },
+  { value: "3.3|4.3|cm", label: "3.3 × 4.3 cm — Standard Compact" },
+  { value: "2|2|in",     label: "2 × 2 in — USA / Visa" },
+  { value: "5|7|cm",     label: "5 × 7 cm — Canada" },
+  { value: "3.3|4.8|cm", label: "3.3 × 4.8 cm — China" },
+  { value: "3.5|3.5|cm", label: "3.5 × 3.5 cm — Square ID" },
+  { value: "2.5|3.5|cm", label: "2.5 × 3.5 cm — PAN / Stamp" }
+];
 
 let aiRemoveBg = null;
 let aiLoadPromise = null;
 const isFileProtocol = location.protocol === "file:";
 
-// Working ESM CDN endpoints (resolve onnxruntime-web & dependencies properly)
 const BG_LIB_CDNS = [
   "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm",
   "https://esm.sh/@imgly/background-removal@1.5.5",
@@ -860,9 +1118,7 @@ const BG_LIB_CDNS = [
 
 async function ensureAiLibrary(onStatus) {
   if (aiRemoveBg) return aiRemoveBg;
-  if (isFileProtocol) {
-    throw new Error("FILE_PROTOCOL");
-  }
+  if (isFileProtocol) throw new Error("FILE_PROTOCOL");
   if (!aiLoadPromise) {
     aiLoadPromise = (async () => {
       let lastErr = null;
@@ -887,18 +1143,88 @@ async function ensureAiLibrary(onStatus) {
   return aiLoadPromise;
 }
 
+/* ---------------- LocalStorage Persistence ---------------- */
+function loadSavedPresets() {
+  try {
+    const raw = localStorage.getItem(STORAGE_PRESETS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomPresetsList(list) {
+  try {
+    localStorage.setItem(STORAGE_PRESETS_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.warn("Could not save custom presets:", e);
+  }
+}
+
+function loadPrefs() {
+  const defaults = {
+    selectedSizeValue: "3.5|4.5|cm",
+    customW: 3.5,
+    customH: 4.5,
+    customUnit: "cm",
+    paper: "4x6",
+    orientation: "portrait",
+    topMarginMM: 3,
+    gapMM: 2,
+    cutLines: true,
+    stroke: { enabled: false, color: "#0F172A", widthPx: 2 }
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFS_KEY);
+    if (!raw) return defaults;
+    const saved = JSON.parse(raw);
+    return {
+      ...defaults,
+      ...saved,
+      stroke: { ...defaults.stroke, ...(saved.stroke || {}) }
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function persistPrefs() {
+  try {
+    const payload = {
+      selectedSizeValue: $("#size-select").value,
+      customW: parseFloat($("#cust-w").value) || 3.5,
+      customH: parseFloat($("#cust-h").value) || 4.5,
+      customUnit: $("#cust-unit").value || "cm",
+      paper: state.paper,
+      orientation: state.orientation,
+      topMarginMM: state.topMarginMM,
+      gapMM: state.gapMM,
+      cutLines: state.cutLines,
+      stroke: state.stroke
+    };
+    localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(payload));
+  } catch (e) {
+    console.warn("Could not save preferences:", e);
+  }
+}
+
+const initialPrefs = loadPrefs();
+let customPresets = loadSavedPresets();
+
 const state = {
-  persons: [],            // {uid, orig, cropped, bgRemoved, bgSourceMode, final, sizeMM, copies}
+  persons: [],
   sizeMM: { w: 35, h: 45 },
   currentCropIndex: 0,
   cropper: null,
   bgColor: "#FFFFFF",
   bgBusy: false,
-  paper: "4x6",
-  orientation: "portrait",
-  gapMM: 2,
-  cutLines: true,
-  stroke: { enabled: false, color: "#0F172A", widthPx: 2 },
+  paper: initialPrefs.paper,
+  orientation: initialPrefs.orientation,
+  topMarginMM: initialPrefs.topMarginMM,
+  gapMM: initialPrefs.gapMM,
+  cutLines: initialPrefs.cutLines,
+  stroke: { ...initialPrefs.stroke },
   latestSheetPNG: "",
   latestSheetCanvas: null,
 };
@@ -911,12 +1237,166 @@ const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 $("#footer-year").textContent = new Date().getFullYear();
 
+/* ---------------- Size Dropdown & Custom Presets ---------------- */
+const sizeSelect = $("#size-select");
+const customSizeRow = $("#custom-size-row");
+const savedPresetBar = $("#saved-preset-bar");
+
+function populateSizeDropdown(selectedValue) {
+  sizeSelect.innerHTML = "";
+
+  const stdGroup = document.createElement("optgroup");
+  stdGroup.label = "Standard Presets";
+  BUILTIN_SIZE_PRESETS.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.value;
+    opt.textContent = p.label;
+    stdGroup.appendChild(opt);
+  });
+  sizeSelect.appendChild(stdGroup);
+
+  if (customPresets.length > 0) {
+    const custGroup = document.createElement("optgroup");
+    custGroup.label = "Saved Custom Presets";
+    customPresets.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = `saved:${p.id}`;
+      opt.textContent = `★ ${p.w} × ${p.h} ${p.unit} — ${p.name}`;
+      custGroup.appendChild(opt);
+    });
+    sizeSelect.appendChild(custGroup);
+  }
+
+  const customOpt = document.createElement("option");
+  customOpt.value = "custom";
+  customOpt.textContent = "+ Custom Size (Save New)…";
+  sizeSelect.appendChild(customOpt);
+
+  // Restore desired value if it exists, else fallback to first preset
+  const exists = [...sizeSelect.options].some(o => o.value === selectedValue);
+  sizeSelect.value = exists ? selectedValue : BUILTIN_SIZE_PRESETS[0].value;
+  syncSizePresetUI();
+}
+
+function syncSizePresetUI() {
+  const val = sizeSelect.value;
+  customSizeRow.classList.toggle("hidden", val !== "custom");
+
+  if (val.startsWith("saved:")) {
+    const id = val.slice(6);
+    const found = customPresets.find(p => String(p.id) === id);
+    if (found) {
+      savedPresetBar.classList.remove("hidden");
+      $("#saved-preset-label").textContent = `Saved: ${found.name} (${found.w}×${found.h} ${found.unit})`;
+    } else {
+      savedPresetBar.classList.add("hidden");
+    }
+  } else {
+    savedPresetBar.classList.add("hidden");
+  }
+  applySizeToCropper();
+}
+
+function currentSizeMM() {
+  const val = sizeSelect.value;
+  if (val === "custom") {
+    const w = parseFloat($("#cust-w").value) || 3.5;
+    const h = parseFloat($("#cust-h").value) || 4.5;
+    const unit = $("#cust-unit").value;
+    const toMM = unit === "cm" ? 10 : unit === "in" ? 25.4 : 1;
+    return { w: w * toMM, h: h * toMM };
+  }
+  if (val.startsWith("saved:")) {
+    const id = val.slice(6);
+    const found = customPresets.find(p => String(p.id) === id);
+    if (found) {
+      const toMM = found.unit === "cm" ? 10 : found.unit === "in" ? 25.4 : 1;
+      return { w: found.w * toMM, h: found.h * toMM };
+    }
+  }
+  const [w, h, unit] = (val || "3.5|4.5|cm").split("|");
+  const toMM = unit === "cm" ? 10 : unit === "in" ? 25.4 : 1;
+  return { w: parseFloat(w) * toMM, h: parseFloat(h) * toMM };
+}
+
+function applySizeToCropper() {
+  state.sizeMM = currentSizeMM();
+  if (state.cropper) state.cropper.setAspectRatio(state.sizeMM.w / state.sizeMM.h);
+}
+
+sizeSelect.addEventListener("change", () => {
+  syncSizePresetUI();
+  persistPrefs();
+});
+
+["cust-w", "cust-h", "cust-unit"].forEach(id => {
+  $("#" + id).addEventListener("input", () => {
+    applySizeToCropper();
+    persistPrefs();
+  });
+});
+
+$("#btn-save-preset").addEventListener("click", () => {
+  const w = parseFloat($("#cust-w").value);
+  const h = parseFloat($("#cust-h").value);
+  const unit = $("#cust-unit").value;
+  if (!w || !h || w <= 0 || h <= 0) return;
+
+  const rawName = $("#cust-preset-name").value.trim();
+  const name = rawName || `Custom ${w}×${h} ${unit}`;
+  const id = Date.now().toString(36);
+
+  customPresets.push({ id, name, w, h, unit });
+  saveCustomPresetsList(customPresets);
+  $("#cust-preset-name").value = "";
+
+  populateSizeDropdown(`saved:${id}`);
+  persistPrefs();
+
+  const fb = $("#preset-feedback");
+  fb.textContent = `✓ Saved "${name}"!`;
+  fb.classList.remove("hidden");
+  setTimeout(() => fb.classList.add("hidden"), 2500);
+});
+
+$("#btn-delete-preset").addEventListener("click", () => {
+  const val = sizeSelect.value;
+  if (!val.startsWith("saved:")) return;
+  const id = val.slice(6);
+  customPresets = customPresets.filter(p => String(p.id) !== id);
+  saveCustomPresetsList(customPresets);
+  populateSizeDropdown(BUILTIN_SIZE_PRESETS[0].value);
+  persistPrefs();
+});
+
+// Initialize cached inputs & dropdown on boot
+$("#cust-w").value = initialPrefs.customW;
+$("#cust-h").value = initialPrefs.customH;
+$("#cust-unit").value = initialPrefs.customUnit;
+populateSizeDropdown(initialPrefs.selectedSizeValue);
+
+// Sync cached Step 4 controls on boot
+function syncPrintControlsFromState() {
+  $$(".pp-paper-btn").forEach(b => b.classList.toggle("active", b.dataset.paper === state.paper));
+  $$(".pp-orient-btn").forEach(b => b.classList.toggle("active", b.dataset.orient === state.orientation));
+  $("#sheet-top-margin").value = state.topMarginMM;
+  $("#top-margin-val").textContent = `${state.topMarginMM} mm`;
+  $("#sheet-gap").value = state.gapMM;
+  $("#gap-val").textContent = `${state.gapMM} mm`;
+  $("#cutline-enable").checked = state.cutLines;
+  $("#stroke-enable").checked = state.stroke.enabled;
+  $("#stroke-controls").classList.toggle("hidden", !state.stroke.enabled);
+  $("#stroke-color").value = state.stroke.color;
+  $("#stroke-width").value = state.stroke.widthPx;
+  $("#stroke-width-val").textContent = `${state.stroke.widthPx}px`;
+}
+syncPrintControlsFromState();
+
 /* ---------------- Navigation ---------------- */
 async function goToStep(n) {
   const uploaded = state.persons.filter(p => p.orig);
   if (n > 1 && uploaded.length === 0) return;
 
-  // If jumping straight to Step 3 or 4 without cropping some photos, auto-center-crop them
   if (n >= 3) {
     for (const p of uploaded) {
       if (!p.cropped) {
@@ -1097,32 +1577,6 @@ uploadGrid.addEventListener("drop", async (e) => {
 });
 
 /* ---------------- Step 2: Crop ---------------- */
-const sizeSelect = $("#size-select");
-const customSizeRow = $("#custom-size-row");
-sizeSelect.addEventListener("change", () => {
-  customSizeRow.classList.toggle("hidden", sizeSelect.value !== "custom");
-  applySizeToCropper();
-});
-["cust-w", "cust-h", "cust-unit"].forEach(id => $("#" + id).addEventListener("input", applySizeToCropper));
-
-function currentSizeMM() {
-  if (sizeSelect.value === "custom") {
-    const w = parseFloat($("#cust-w").value) || 3.5;
-    const h = parseFloat($("#cust-h").value) || 4.5;
-    const unit = $("#cust-unit").value;
-    const toMM = unit === "cm" ? 10 : unit === "in" ? 25.4 : 1;
-    return { w: w * toMM, h: h * toMM };
-  }
-  const [w, h, unit] = sizeSelect.value.split("|");
-  const toMM = unit === "cm" ? 10 : unit === "in" ? 25.4 : 1;
-  return { w: parseFloat(w) * toMM, h: parseFloat(h) * toMM };
-}
-
-function applySizeToCropper() {
-  state.sizeMM = currentSizeMM();
-  if (state.cropper) state.cropper.setAspectRatio(state.sizeMM.w / state.sizeMM.h);
-}
-
 function currentFilterCSS() {
   const b = $("#sl-bright").value, c = $("#sl-contrast").value, s = $("#sl-sat").value;
   return `brightness(${b}) contrast(${c}) saturate(${s})`;
@@ -1238,7 +1692,7 @@ function getHighQualityCroppedCanvas() {
   return resized;
 }
 
-/* ---------------- Step 3: Background Remover (Working AI + Offline Instant) ---------------- */
+/* ---------------- Step 3: Background Remover ---------------- */
 function croppedPersons() { return state.persons.filter(p => p.cropped); }
 
 function renderBgStep() {
@@ -1254,10 +1708,15 @@ function renderBgStep() {
     div.innerHTML = `
       <div class="pp-bg-person__frame">
         <img src="${p.bgRemoved || p.cropped}" alt="Person ${i + 1} preview">
-        <span class="pp-bg-person__badge ${p.bgRemoved ? "done" : ""}">${p.bgRemoved ? "✓ BG Removed" : "Original"}</span>
+        <span class="pp-bg-person__badge ${p.bgRemoved ? "done" : ""}">${p.bgRemoved ? "✓ BG Edited" : "Original"}</span>
       </div>
-      <div class="pp-bg-person__label">Person ${i + 1}</div>`;
+      <div class="pp-bg-person__label">Person ${i + 1}</div>
+      <button type="button" class="btn btn--secondary btn--xs pp-bg-person__edit-btn" data-edit-idx="${i}">✂️ Manual Edit / Lasso</button>`;
     row.appendChild(div);
+  });
+
+  row.querySelectorAll("[data-edit-idx]").forEach(btn => {
+    btn.addEventListener("click", () => openManualEditor(+btn.dataset.editIdx));
   });
 
   $("#btn-bg-restore").classList.toggle("hidden", !anyRemoved);
@@ -1275,9 +1734,7 @@ function setBgProgress(text, pct = null, type = "") {
 
 function setBgButtonsDisabled(disabled) {
   state.bgBusy = disabled;
-  ["#btn-bg-normal", "#btn-bg-hd", "#btn-bg-instant"].forEach(s => {
-    $(s).disabled = disabled;
-  });
+  ["#btn-bg-normal", "#btn-bg-hd", "#btn-bg-instant"].forEach(s => { $(s).disabled = disabled; });
 }
 
 $("#btn-bg-normal").addEventListener("click", () => runAiBgRemoval("fast"));
@@ -1343,7 +1800,6 @@ async function runAiBgRemoval(quality) {
           }
         });
       } catch (modelErr) {
-        // Fallback without explicit model parameter if library version uses default
         console.warn("Retrying AI BG removal with default model config:", modelErr);
         resultBlob = await removeBgFn(blobInput);
       }
@@ -1353,23 +1809,22 @@ async function runAiBgRemoval(quality) {
       renderBgStep();
     }
 
-    setBgProgress("✓ Background removed cleanly! Pick any color on the right.", null, "success");
+    setBgProgress("✓ Background removed! Click 'Manual Edit / Lasso' on any photo if you want fine touch-ups.", null, "success");
   } catch (err) {
     console.error("AI BG removal error:", err);
     if (err && err.message === "FILE_PROTOCOL") {
-      setBgProgress("Local file (file://) blocks AI CDN. Switching to Instant Offline BG Remover — or host on Live Server / https:// for AI HD.", null, "error");
+      setBgProgress("Local file (file://) blocks AI CDN. Switching to Instant Offline BG — or use Manual Edit / Polygon Lasso anytime.", null, "error");
       $("#instant-ctrl").classList.remove("hidden");
       $("#btn-bg-instant").classList.add("active");
       await runInstantBgRemoval(+$("#instant-tolerance").value);
     } else {
-      setBgProgress("AI engine couldn't load (network/CORS). Try 'Instant BG (Offline)' or check your internet connection.", null, "error");
+      setBgProgress("AI engine couldn't load (network/CORS). Use 'Instant BG' or 'Manual Edit / Lasso' on the photo.", null, "error");
     }
   } finally {
     setBgButtonsDisabled(false);
   }
 }
 
-// Offline Edge-Aware Flood-Fill Background Remover (zero network required)
 async function runInstantBgRemoval(tolerance = 40) {
   const persons = croppedPersons();
   for (const p of persons) {
@@ -1382,7 +1837,6 @@ async function runInstantBgRemoval(tolerance = 40) {
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
 
-    // Sample average background color from top corners & upper borders
     const samplePts = [
       [2, 2], [w - 3, 2], [Math.floor(w * 0.15), 2], [Math.floor(w * 0.85), 2],
       [2, Math.floor(h * 0.2)], [w - 3, Math.floor(h * 0.2)]
@@ -1401,9 +1855,7 @@ async function runInstantBgRemoval(tolerance = 40) {
 
     const tolSq = (tolerance * 2.2) * (tolerance * 2.2);
     const colorDistSq = (idx) => {
-      const dr = data[idx] - sr;
-      const dg = data[idx + 1] - sg;
-      const db = data[idx + 2] - sb;
+      const dr = data[idx] - sr, dg = data[idx + 1] - sg, db = data[idx + 2] - sb;
       return dr * dr + dg * dg + db * db;
     };
 
@@ -1418,7 +1870,6 @@ async function runInstantBgRemoval(tolerance = 40) {
       }
     };
 
-    // Seed along top, left, and right edges (leave bottom center protected for shoulders)
     for (let x = 0; x < w; x++) seed(x, 0);
     for (let y = 0; y < Math.floor(h * 0.85); y++) { seed(0, y); seed(w - 1, y); }
 
@@ -1444,7 +1895,6 @@ async function runInstantBgRemoval(tolerance = 40) {
       }
     }
 
-    // Apply soft alpha feathering on edges
     for (let i = 0; i < w * h; i++) {
       if (bgMask[i]) {
         data[i * 4 + 3] = 0;
@@ -1464,8 +1914,599 @@ async function runInstantBgRemoval(tolerance = 40) {
   }
 
   renderBgStep();
-  setBgProgress("✓ Instant BG applied! Adjust Sensitivity slider if needed.", null, "success");
+  setBgProgress("✓ Instant BG applied! Fine-tune anytime using 'Manual Edit / Lasso'.", null, "success");
 }
+
+/* ---------------- MANUAL BACKGROUND EDITOR STUDIO ---------------- */
+const me = {
+  open: false,
+  personIndex: 0,
+  tool: "lasso",         // lasso | eraser | restore | magic
+  backdrop: "checker",   // checker | color | red
+  zoom: 1,
+  baseDisplayW: 420,
+  brushSize: 32,
+  brushSoft: 35,
+  lassoFeather: 2,
+  magicTol: 32,
+
+  origCanvas: document.createElement("canvas"),
+  workCanvas: document.createElement("canvas"),
+  displayCanvas: $("#me-display-canvas"),
+
+  history: [],
+  historyIdx: -1,
+
+  // Polygon Lasso state
+  lassoPoints: [],
+  lassoClosed: false,
+  mousePos: null,
+
+  // Brush stroke state
+  isDrawing: false,
+  lastPt: null,
+};
+
+function mePushHistory() {
+  const ctx = me.workCanvas.getContext("2d", { willReadFrequently: true });
+  const snap = ctx.getImageData(0, 0, me.workCanvas.width, me.workCanvas.height);
+  me.history = me.history.slice(0, me.historyIdx + 1);
+  me.history.push(snap);
+  if (me.history.length > 20) me.history.shift();
+  me.historyIdx = me.history.length - 1;
+  meSyncHistoryBtns();
+}
+
+function meSyncHistoryBtns() {
+  $("#me-undo").disabled = me.historyIdx <= 0;
+  $("#me-redo").disabled = me.historyIdx >= me.history.length - 1;
+}
+
+function meRestoreHistory(idx) {
+  if (idx < 0 || idx >= me.history.length) return;
+  me.historyIdx = idx;
+  me.workCanvas.getContext("2d").putImageData(me.history[idx], 0, 0);
+  meSyncHistoryBtns();
+  meRenderDisplay();
+}
+
+async function openManualEditor(personIdx) {
+  const p = croppedPersons()[personIdx];
+  if (!p) return;
+  me.open = true;
+  me.personIndex = personIdx;
+  me.lassoPoints = [];
+  me.lassoClosed = false;
+  me.mousePos = null;
+  me.history = [];
+  me.historyIdx = -1;
+
+  $("#me-person-tag").textContent = `— Person ${personIdx + 1}`;
+  $("#manual-editor-modal").classList.remove("hidden");
+
+  const origImg = await loadImage(p.cropped);
+  const workImg = await loadImage(p.bgRemoved || p.cropped);
+
+  const w = origImg.width;
+  const h = origImg.height;
+  me.origCanvas.width = w; me.origCanvas.height = h;
+  me.workCanvas.width = w; me.workCanvas.height = h;
+  me.displayCanvas.width = w; me.displayCanvas.height = h;
+
+  const octx = me.origCanvas.getContext("2d", { willReadFrequently: true });
+  octx.clearRect(0, 0, w, h);
+  octx.drawImage(origImg, 0, 0, w, h);
+
+  const wctx = me.workCanvas.getContext("2d", { willReadFrequently: true });
+  wctx.clearRect(0, 0, w, h);
+  wctx.drawImage(workImg, 0, 0, w, h);
+
+  // Compute comfortable initial fit size inside viewport
+  const vp = $("#me-viewport");
+  const maxW = Math.max(280, vp.clientWidth - 48);
+  const maxH = Math.max(300, vp.clientHeight - 48);
+  const ratio = Math.min(maxW / w, maxH / h, 1);
+  me.baseDisplayW = Math.round(w * ratio);
+  me.zoom = 1;
+  meApplyZoom();
+
+  mePushHistory();
+  meSetTool(me.tool);
+  meUpdateLassoBar();
+  meRenderDisplay();
+}
+
+function closeManualEditor() {
+  me.open = false;
+  me.lassoPoints = [];
+  me.lassoClosed = false;
+  me.history = [];
+  $("#manual-editor-modal").classList.add("hidden");
+}
+
+function meApplyZoom() {
+  const cssW = Math.round(me.baseDisplayW * me.zoom);
+  const cssH = Math.round(cssW * (me.workCanvas.height / me.workCanvas.width));
+  me.displayCanvas.style.width = `${cssW}px`;
+  me.displayCanvas.style.height = `${cssH}px`;
+  $("#me-zoom-val").textContent = `${Math.round(me.zoom * 100)}%`;
+}
+
+function meSetTool(tool) {
+  me.tool = tool;
+  $$(".me-tool-btn").forEach(b => b.classList.toggle("active", b.dataset.metool === tool));
+  $("#me-opts-lasso").classList.toggle("hidden", tool !== "lasso");
+  $("#me-opts-brush").classList.toggle("hidden", tool !== "eraser" && tool !== "restore");
+  $("#me-opts-magic").classList.toggle("hidden", tool !== "magic");
+  $("#me-lasso-bar").classList.toggle("hidden", tool !== "lasso");
+
+  if (tool === "eraser") {
+    $("#me-brush-tip").textContent = "Drag on the photo to erase background pixels smoothly.";
+  } else if (tool === "restore") {
+    $("#me-brush-tip").textContent = "Drag on erased areas to paint back original pixels (hair, clothes, ears).";
+  }
+  meRenderDisplay();
+}
+
+function meUpdateLassoBar() {
+  const pts = me.lassoPoints.length;
+  const closed = me.lassoClosed;
+  const hint = $("#me-lasso-hint");
+
+  if (closed) {
+    hint.textContent = `✓ Polygon closed (${pts} points) — choose an action:`;
+  } else if (pts === 0) {
+    hint.textContent = "Click on the photo to start placing Polygon Lasso points";
+  } else if (pts < 3) {
+    hint.textContent = `${pts} point${pts > 1 ? "s" : ""} placed — click at least ${3 - pts} more to form a loop`;
+  } else {
+    hint.textContent = `${pts} points — click the green start point, double-click, or press "Close Loop"`;
+  }
+
+  $("#me-lasso-undo-pt").classList.toggle("hidden", pts === 0 || closed);
+  $("#me-lasso-close").classList.toggle("hidden", pts < 3 || closed);
+  $("#me-lasso-keep").classList.toggle("hidden", !closed);
+  $("#me-lasso-erase").classList.toggle("hidden", !closed);
+  $("#me-lasso-restore").classList.toggle("hidden", !closed);
+  $("#me-lasso-clear").classList.toggle("hidden", pts === 0);
+}
+
+function meGetCanvasCoords(e) {
+  const rect = me.displayCanvas.getBoundingClientRect();
+  const scaleX = me.workCanvas.width / rect.width;
+  const scaleY = me.workCanvas.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY,
+    scale: scaleX
+  };
+}
+
+function meDrawCheckerboard(ctx, w, h) {
+  const cell = Math.max(12, Math.round(w / 32));
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#CBD5E1";
+  for (let y = 0; y < h; y += cell) {
+    for (let x = 0; x < w; x += cell) {
+      if (((x / cell) + (y / cell)) % 2 === 0) {
+        ctx.fillRect(x, y, cell, cell);
+      }
+    }
+  }
+}
+
+function meRenderDisplay() {
+  if (!me.open) return;
+  const c = me.displayCanvas;
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // 1. Backdrop
+  if (me.backdrop === "checker") {
+    meDrawCheckerboard(ctx, w, h);
+  } else if (me.backdrop === "red") {
+    ctx.fillStyle = "#EF4444";
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    ctx.fillStyle = state.bgColor === "none" ? "#FFFFFF" : state.bgColor;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 2. Working edited photo
+  ctx.drawImage(me.workCanvas, 0, 0);
+
+  const rect = c.getBoundingClientRect();
+  const pxScale = rect.width ? (w / rect.width) : 1;
+
+  // 3. Polygon Lasso overlay
+  if (me.tool === "lasso" && me.lassoPoints.length > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(me.lassoPoints[0].x, me.lassoPoints[0].y);
+    for (let i = 1; i < me.lassoPoints.length; i++) {
+      ctx.lineTo(me.lassoPoints[i].x, me.lassoPoints[i].y);
+    }
+    if (me.lassoClosed) {
+      ctx.closePath();
+      ctx.fillStyle = "rgba(37, 99, 235, 0.22)";
+      ctx.fill();
+    } else if (me.mousePos) {
+      ctx.lineTo(me.mousePos.x, me.mousePos.y);
+    }
+
+    // Double stroke for visibility on both light & dark photos
+    ctx.lineWidth = 2.4 * pxScale;
+    ctx.strokeStyle = "#0F172A";
+    ctx.setLineDash([]);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.6 * pxScale;
+    ctx.strokeStyle = me.lassoClosed ? "#22D3EE" : "#FACC15";
+    ctx.setLineDash([6 * pxScale, 4 * pxScale]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw vertices
+    me.lassoPoints.forEach((pt, idx) => {
+      const isStart = idx === 0;
+      const r = (isStart ? 6 : 4) * pxScale;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = isStart ? "#10B981" : "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 1.8 * pxScale;
+      ctx.strokeStyle = "#0F172A";
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // 4. Brush cursor preview ring
+  if ((me.tool === "eraser" || me.tool === "restore") && me.mousePos) {
+    ctx.save();
+    const radius = (me.brushSize * pxScale) / 2;
+    ctx.beginPath();
+    ctx.arc(me.mousePos.x, me.mousePos.y, radius, 0, Math.PI * 2);
+    ctx.lineWidth = 1.8 * pxScale;
+    ctx.strokeStyle = me.tool === "eraser" ? "#F43F5E" : "#10B981";
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* Polygon Lasso Apply Action (keep | erase | restore) */
+function meApplyPolygonAction(mode) {
+  if (!me.lassoClosed || me.lassoPoints.length < 3) return;
+  const w = me.workCanvas.width, h = me.workCanvas.height;
+  const wctx = me.workCanvas.getContext("2d");
+
+  // Create feathered polygon mask canvas
+  const mask = document.createElement("canvas");
+  mask.width = w; mask.height = h;
+  const mctx = mask.getContext("2d");
+  if (me.lassoFeather > 0) mctx.filter = `blur(${me.lassoFeather}px)`;
+  mctx.fillStyle = "#FFFFFF";
+  mctx.beginPath();
+  mctx.moveTo(me.lassoPoints[0].x, me.lassoPoints[0].y);
+  for (let i = 1; i < me.lassoPoints.length; i++) {
+    mctx.lineTo(me.lassoPoints[i].x, me.lassoPoints[i].y);
+  }
+  mctx.closePath();
+  mctx.fill();
+
+  if (mode === "keep") {
+    wctx.save();
+    wctx.globalCompositeOperation = "destination-in";
+    wctx.drawImage(mask, 0, 0);
+    wctx.restore();
+  } else if (mode === "erase") {
+    wctx.save();
+    wctx.globalCompositeOperation = "destination-out";
+    wctx.drawImage(mask, 0, 0);
+    wctx.restore();
+  } else if (mode === "restore") {
+    const patch = document.createElement("canvas");
+    patch.width = w; patch.height = h;
+    const pctx = patch.getContext("2d");
+    pctx.drawImage(mask, 0, 0);
+    pctx.globalCompositeOperation = "source-in";
+    pctx.drawImage(me.origCanvas, 0, 0);
+    wctx.save();
+    wctx.globalCompositeOperation = "source-over";
+    wctx.drawImage(patch, 0, 0);
+    wctx.restore();
+  }
+
+  me.lassoPoints = [];
+  me.lassoClosed = false;
+  mePushHistory();
+  meUpdateLassoBar();
+  meRenderDisplay();
+}
+
+/* Brush Painting (Eraser / Restore) */
+const brushStampCanvas = document.createElement("canvas");
+
+function meStampBrush(cx, cy, radiusPx) {
+  const r = Math.max(2, Math.round(radiusPx));
+  const d = r * 2;
+  const softness = me.brushSoft / 100;
+  const innerR = Math.max(0, r * (1 - softness));
+
+  if (me.tool === "eraser") {
+    const wctx = me.workCanvas.getContext("2d");
+    wctx.save();
+    wctx.globalCompositeOperation = "destination-out";
+    const grad = wctx.createRadialGradient(cx, cy, innerR, cx, cy, r);
+    grad.addColorStop(0, "rgba(0,0,0,1)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    wctx.fillStyle = grad;
+    wctx.beginPath();
+    wctx.arc(cx, cy, r, 0, Math.PI * 2);
+    wctx.fill();
+    wctx.restore();
+  } else if (me.tool === "restore") {
+    brushStampCanvas.width = d;
+    brushStampCanvas.height = d;
+    const bctx = brushStampCanvas.getContext("2d");
+    bctx.clearRect(0, 0, d, d);
+    const grad = bctx.createRadialGradient(r, r, innerR, r, r, r);
+    grad.addColorStop(0, "rgba(0,0,0,1)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    bctx.fillStyle = grad;
+    bctx.fillRect(0, 0, d, d);
+    bctx.globalCompositeOperation = "source-in";
+    bctx.drawImage(me.origCanvas, cx - r, cy - r, d, d, 0, 0, d, d);
+    me.workCanvas.getContext("2d").drawImage(brushStampCanvas, cx - r, cy - r);
+  }
+}
+
+function meDrawBrushLine(p1, p2, radiusPx) {
+  const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+  const step = Math.max(1.5, radiusPx * 0.22);
+  const steps = Math.max(1, Math.ceil(dist / step));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    meStampBrush(p1.x + (p2.x - p1.x) * t, p1.y + (p2.y - p1.y) * t, radiusPx);
+  }
+}
+
+/* Magic Eraser Flood Fill */
+function meRunMagicErase(startX, startY) {
+  const w = me.workCanvas.width, h = me.workCanvas.height;
+  const sx = Math.floor(startX), sy = Math.floor(startY);
+  if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+
+  const ctx = me.workCanvas.getContext("2d", { willReadFrequently: true });
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  const startIdx = (sy * w + sx) * 4;
+  if (data[startIdx + 3] === 0) return;
+
+  const sr = data[startIdx], sg = data[startIdx + 1], sb = data[startIdx + 2];
+  const tolSq = (me.magicTol * 2.2) * (me.magicTol * 2.2);
+
+  const visited = new Uint8Array(w * h);
+  const erased = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+
+  const startPos = sy * w + sx;
+  visited[startPos] = 1;
+  erased[startPos] = 1;
+  queue[tail++] = startPos;
+
+  while (head < tail) {
+    const pos = queue[head++];
+    const x = pos % w;
+    const y = (pos - x) / w;
+    const nbrs = [
+      x > 0 ? pos - 1 : -1,
+      x < w - 1 ? pos + 1 : -1,
+      y > 0 ? pos - w : -1,
+      y < h - 1 ? pos + w : -1
+    ];
+    for (let k = 0; k < 4; k++) {
+      const np = nbrs[k];
+      if (np >= 0 && !visited[np]) {
+        visited[np] = 1;
+        const ni = np * 4;
+        if (data[ni + 3] === 0) continue;
+        const dr = data[ni] - sr, dg = data[ni + 1] - sg, db = data[ni + 2] - sb;
+        if (dr * dr + dg * dg + db * db <= tolSq) {
+          erased[np] = 1;
+          queue[tail++] = np;
+        }
+      }
+    }
+  }
+
+  for (let i = 0; i < w * h; i++) {
+    if (erased[i]) data[i * 4 + 3] = 0;
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  mePushHistory();
+  meRenderDisplay();
+}
+
+/* Pointer Events on Display Canvas */
+me.displayCanvas.addEventListener("pointerdown", (e) => {
+  if (!me.open || e.button === 2) return;
+  const pt = meGetCanvasCoords(e);
+
+  if (me.tool === "lasso") {
+    if (me.lassoClosed) return;
+    if (me.lassoPoints.length >= 3) {
+      const first = me.lassoPoints[0];
+      const distScreen = Math.hypot(pt.x - first.x, pt.y - first.y) / pt.scale;
+      if (distScreen <= 14) {
+        me.lassoClosed = true;
+        meUpdateLassoBar();
+        meRenderDisplay();
+        return;
+      }
+    }
+    me.lassoPoints.push({ x: pt.x, y: pt.y });
+    meUpdateLassoBar();
+    meRenderDisplay();
+  } else if (me.tool === "eraser" || me.tool === "restore") {
+    me.displayCanvas.setPointerCapture(e.pointerId);
+    me.isDrawing = true;
+    me.lastPt = pt;
+    meStampBrush(pt.x, pt.y, (me.brushSize * pt.scale) / 2);
+    meRenderDisplay();
+  } else if (me.tool === "magic") {
+    meRunMagicErase(pt.x, pt.y);
+  }
+});
+
+me.displayCanvas.addEventListener("dblclick", (e) => {
+  if (!me.open || me.tool !== "lasso" || me.lassoClosed) return;
+  if (me.lassoPoints.length >= 3) {
+    // Remove duplicate point added by second click of dblclick
+    if (me.lassoPoints.length > 3) me.lassoPoints.pop();
+    me.lassoClosed = true;
+    meUpdateLassoBar();
+    meRenderDisplay();
+  }
+});
+
+me.displayCanvas.addEventListener("pointermove", (e) => {
+  if (!me.open) return;
+  const pt = meGetCanvasCoords(e);
+  me.mousePos = pt;
+
+  if (me.isDrawing && (me.tool === "eraser" || me.tool === "restore")) {
+    meDrawBrushLine(me.lastPt, pt, (me.brushSize * pt.scale) / 2);
+    me.lastPt = pt;
+  }
+  meRenderDisplay();
+});
+
+me.displayCanvas.addEventListener("pointerup", () => {
+  if (me.isDrawing) {
+    me.isDrawing = false;
+    me.lastPt = null;
+    mePushHistory();
+  }
+});
+
+me.displayCanvas.addEventListener("pointerleave", () => {
+  me.mousePos = null;
+  meRenderDisplay();
+});
+
+/* Manual Editor UI Listeners */
+$$(".me-tool-btn").forEach(b => b.addEventListener("click", () => meSetTool(b.dataset.metool)));
+$$("#me-backdrop-pills .me-pill").forEach(b => b.addEventListener("click", () => {
+  $$("#me-backdrop-pills .me-pill").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  me.backdrop = b.dataset.mebg;
+  meRenderDisplay();
+}));
+
+$("#me-brush-size").addEventListener("input", (e) => {
+  me.brushSize = +e.target.value;
+  $("#me-brush-size-val").textContent = `${me.brushSize} px`;
+});
+$("#me-brush-soft").addEventListener("input", (e) => {
+  me.brushSoft = +e.target.value;
+  $("#me-brush-soft-val").textContent = `${me.brushSoft}%`;
+});
+$("#me-lasso-feather").addEventListener("input", (e) => {
+  me.lassoFeather = +e.target.value;
+  $("#me-lasso-feather-val").textContent = `${me.lassoFeather} px`;
+});
+$("#me-magic-tol").addEventListener("input", (e) => {
+  me.magicTol = +e.target.value;
+  $("#me-magic-tol-val").textContent = `${me.magicTol}`;
+});
+
+$("#me-lasso-undo-pt").addEventListener("click", () => {
+  if (!me.lassoClosed && me.lassoPoints.length > 0) {
+    me.lassoPoints.pop();
+    meUpdateLassoBar();
+    meRenderDisplay();
+  }
+});
+$("#me-lasso-close").addEventListener("click", () => {
+  if (me.lassoPoints.length >= 3) {
+    me.lassoClosed = true;
+    meUpdateLassoBar();
+    meRenderDisplay();
+  }
+});
+$("#me-lasso-clear").addEventListener("click", () => {
+  me.lassoPoints = [];
+  me.lassoClosed = false;
+  meUpdateLassoBar();
+  meRenderDisplay();
+});
+$("#me-lasso-keep").addEventListener("click", () => meApplyPolygonAction("keep"));
+$("#me-lasso-erase").addEventListener("click", () => meApplyPolygonAction("erase"));
+$("#me-lasso-restore").addEventListener("click", () => meApplyPolygonAction("restore"));
+
+$("#me-undo").addEventListener("click", () => meRestoreHistory(me.historyIdx - 1));
+$("#me-redo").addEventListener("click", () => meRestoreHistory(me.historyIdx + 1));
+$("#me-reset-orig").addEventListener("click", () => {
+  const ctx = me.workCanvas.getContext("2d");
+  ctx.clearRect(0, 0, me.workCanvas.width, me.workCanvas.height);
+  ctx.drawImage(me.origCanvas, 0, 0);
+  me.lassoPoints = [];
+  me.lassoClosed = false;
+  mePushHistory();
+  meUpdateLassoBar();
+  meRenderDisplay();
+});
+
+$("#me-zoom-in").addEventListener("click", () => { me.zoom = Math.min(4, +(me.zoom + 0.25).toFixed(2)); meApplyZoom(); meRenderDisplay(); });
+$("#me-zoom-out").addEventListener("click", () => { me.zoom = Math.max(0.5, +(me.zoom - 0.25).toFixed(2)); meApplyZoom(); meRenderDisplay(); });
+$("#me-zoom-fit").addEventListener("click", () => { me.zoom = 1; meApplyZoom(); meRenderDisplay(); });
+
+$("#me-cancel").addEventListener("click", closeManualEditor);
+$("#me-save").addEventListener("click", () => {
+  const p = croppedPersons()[me.personIndex];
+  if (p) {
+    if (p.bgRemoved && p.bgRemoved.startsWith("blob:")) URL.revokeObjectURL(p.bgRemoved);
+    p.bgRemoved = me.workCanvas.toDataURL("image/png");
+    renderBgStep();
+  }
+  closeManualEditor();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!me.open) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    if (e.shiftKey) meRestoreHistory(me.historyIdx + 1);
+    else meRestoreHistory(me.historyIdx - 1);
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+    e.preventDefault();
+    meRestoreHistory(me.historyIdx + 1);
+  } else if (e.key === "Backspace" && me.tool === "lasso" && !me.lassoClosed && me.lassoPoints.length > 0) {
+    e.preventDefault();
+    me.lassoPoints.pop();
+    meUpdateLassoBar();
+    meRenderDisplay();
+  } else if (e.key === "Escape") {
+    if (me.lassoPoints.length > 0) {
+      me.lassoPoints = [];
+      me.lassoClosed = false;
+      meUpdateLassoBar();
+      meRenderDisplay();
+    } else {
+      closeManualEditor();
+    }
+  } else if (e.key === "Enter" && me.tool === "lasso" && !me.lassoClosed && me.lassoPoints.length >= 3) {
+    e.preventDefault();
+    me.lassoClosed = true;
+    meUpdateLassoBar();
+    meRenderDisplay();
+  }
+});
 
 /* Color Picker Logic */
 $("#color-bar").addEventListener("click", (e) => {
@@ -1567,34 +2608,36 @@ const paperSizesMM = {
 };
 
 const DPI = 300;
-const SHEET_MARGIN_MM = 3;
+const SIDE_MARGIN_MM = 3;
 function mmToPx(mm) { return Math.round((mm / 25.4) * DPI); }
 
 function computeGrid() {
-  const paper = paperSizesMM[state.paper];
+  const paper = paperSizesMM[state.paper] || paperSizesMM["4x6"];
   let paperWmm = paper.w, paperHmm = paper.h;
   if (state.orientation === "landscape") [paperWmm, paperHmm] = [paperHmm, paperWmm];
   const paperW = mmToPx(paperWmm), paperH = mmToPx(paperHmm);
   const p0 = croppedPersons()[0];
   const sizeMM = (p0 && p0.sizeMM) || state.sizeMM;
   const photoW = mmToPx(sizeMM.w), photoH = mmToPx(sizeMM.h);
-  const margin = mmToPx(SHEET_MARGIN_MM);
+  const sideMargin = mmToPx(SIDE_MARGIN_MM);
+  const topMargin = mmToPx(state.topMarginMM);
   const gap = mmToPx(state.gapMM);
-  const cols = Math.max(1, Math.floor((paperW - 2 * margin + gap) / (photoW + gap)));
-  const rows = Math.max(1, Math.floor((paperH - 2 * margin + gap) / (photoH + gap)));
-  return { paperW, paperH, photoW, photoH, margin, gap, cols, rows, total: cols * rows };
+  const cols = Math.max(1, Math.floor((paperW - 2 * sideMargin + gap) / (photoW + gap)));
+  const availH = Math.max(photoH, paperH - topMargin - sideMargin);
+  const rows = Math.max(1, Math.floor((availH + gap) / (photoH + gap)));
+  return { paperW, paperH, photoW, photoH, sideMargin, topMargin, gap, cols, rows, total: cols * rows };
 }
 
 function updateGridInfo() {
   const totalCopies = croppedPersons().reduce((s, p) => s + p.copies, 0);
   const g = computeGrid();
   $("#grid-info").textContent = `${g.cols} × ${g.rows} grid (${state.orientation}) — max ${g.total} photos on ${state.paper.toUpperCase()}`;
-  $("#summary-meta").textContent = `${Math.min(totalCopies, g.total)} of ${totalCopies} photo${totalCopies !== 1 ? "s" : ""} · ${state.paper.toUpperCase()} ${state.orientation} · 300 DPI`;
+  $("#summary-meta").textContent = `${Math.min(totalCopies, g.total)} of ${totalCopies} photo${totalCopies !== 1 ? "s" : ""} · ${state.paper.toUpperCase()} ${state.orientation} · Top ${state.topMarginMM}mm`;
 
   const warn = $("#overflow-warn");
   if (totalCopies > g.total) {
     warn.classList.remove("hidden");
-    warn.textContent = `⚠ ${state.paper.toUpperCase()} (${state.orientation}) fits max ${g.total} photos. ${totalCopies - g.total} extra photo(s) won't fit — switch to Landscape or A4 to fit more.`;
+    warn.textContent = `⚠ ${state.paper.toUpperCase()} (${state.orientation}) fits max ${g.total} photos with ${state.topMarginMM}mm top margin. ${totalCopies - g.total} extra photo(s) won't fit.`;
   } else {
     warn.classList.add("hidden");
   }
@@ -1627,7 +2670,6 @@ function renderPrintStep() {
   updateGridInfo();
 }
 
-// Auto-fill sheet evenly across uploaded people
 $("#btn-autofill").addEventListener("click", () => {
   const persons = croppedPersons();
   if (!persons.length) return;
@@ -1647,6 +2689,7 @@ $$(".pp-paper-btn").forEach(btn => btn.addEventListener("click", () => {
   $$(".pp-paper-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   state.paper = btn.dataset.paper;
+  persistPrefs();
   scheduleLiveSheet(true);
 }));
 
@@ -1654,41 +2697,54 @@ $$(".pp-orient-btn").forEach(btn => btn.addEventListener("click", () => {
   $$(".pp-orient-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   state.orientation = btn.dataset.orient;
+  persistPrefs();
   scheduleLiveSheet(true);
 }));
+
+$("#sheet-top-margin").addEventListener("input", (e) => {
+  state.topMarginMM = +e.target.value;
+  $("#top-margin-val").textContent = `${state.topMarginMM} mm`;
+  persistPrefs();
+  scheduleLiveSheet();
+});
 
 $("#sheet-gap").addEventListener("input", (e) => {
   state.gapMM = +e.target.value;
   $("#gap-val").textContent = `${state.gapMM} mm`;
+  persistPrefs();
   scheduleLiveSheet();
 });
 
 $("#stroke-enable").addEventListener("change", (e) => {
   state.stroke.enabled = e.target.checked;
   $("#stroke-controls").classList.toggle("hidden", !e.target.checked);
+  persistPrefs();
   scheduleLiveSheet(true);
 });
 
 $("#stroke-color").addEventListener("input", (e) => {
   state.stroke.color = e.target.value;
+  persistPrefs();
   scheduleLiveSheet();
 });
 
 $("#stroke-width").addEventListener("input", (e) => {
   state.stroke.widthPx = +e.target.value;
   $("#stroke-width-val").textContent = `${e.target.value}px`;
+  persistPrefs();
   scheduleLiveSheet();
 });
 
 $("#cutline-enable").addEventListener("change", (e) => {
   state.cutLines = e.target.checked;
+  persistPrefs();
   scheduleLiveSheet(true);
 });
 
 function scheduleLiveSheet(immediate = false) {
   updateGridInfo();
   clearTimeout(sheetRenderTimer);
-  sheetRenderTimer = setTimeout(() => generateLiveSheet(), immediate ? 0 : 70);
+  sheetRenderTimer = setTimeout(() => generateLiveSheet(), immediate ? 0 : 60);
 }
 
 async function generateLiveSheet() {
@@ -1710,14 +2766,13 @@ async function generateLiveSheet() {
   });
 
   const gridW = g.cols * g.photoW + (g.cols - 1) * g.gap;
-  const gridH = g.rows * g.photoH + (g.rows - 1) * g.gap;
   const startX = Math.round((g.paperW - gridW) / 2);
-  const startY = Math.round((g.paperH - gridH) / 2);
+  const startY = g.topMargin;
 
   const imgs = {};
   for (const src of new Set(queue)) {
     imgs[src] = await loadImage(src);
-    if (mySeq !== sheetRenderSeq) return; // superseded by newer live change
+    if (mySeq !== sheetRenderSeq) return;
   }
 
   let qi = 0;
@@ -1730,7 +2785,7 @@ async function generateLiveSheet() {
       ctx.drawImage(imgs[src], x, y, g.photoW, g.photoH);
 
       if (state.stroke.enabled) {
-        const lw = state.stroke.widthPx * 2; // crisp at 300 DPI
+        const lw = state.stroke.widthPx * 2;
         ctx.strokeStyle = state.stroke.color;
         ctx.lineWidth = lw;
         ctx.setLineDash([]);
@@ -1768,6 +2823,7 @@ $("#btn-dl-jpg").addEventListener("click", () => {
 $("#btn-print-sheet").addEventListener("click", () => window.print());
 $("#btn-start-new").addEventListener("click", resetTool);
 
+// Clears photos only — keeps saved size presets & cached paper/margin preferences intact
 function resetTool() {
   state.persons.forEach(p => {
     if (p.bgRemoved && p.bgRemoved.startsWith("blob:")) URL.revokeObjectURL(p.bgRemoved);
@@ -1775,11 +2831,6 @@ function resetTool() {
   state.persons = [];
   if (state.cropper) { state.cropper.destroy(); state.cropper = null; }
   state.bgColor = "#FFFFFF";
-  state.paper = "4x6";
-  state.orientation = "portrait";
-  state.gapMM = 2;
-  state.cutLines = true;
-  state.stroke = { enabled: false, color: "#0F172A", widthPx: 2 };
 
   uploadGrid.querySelectorAll(".pp-upload-slot:not(.pp-upload-slot--add)").forEach(s => s.remove());
   addUploadSlot();
@@ -1791,15 +2842,6 @@ function resetTool() {
   $$(".pp-color-btn").forEach(b => b.classList.remove("active"));
   $('.pp-color-btn[data-bg="#FFFFFF"]').classList.add("active");
   $("#hex-panel").classList.remove("show");
-  $("#stroke-enable").checked = false;
-  $("#stroke-controls").classList.add("hidden");
-  $("#cutline-enable").checked = true;
-  $("#sheet-gap").value = 2;
-  $("#gap-val").textContent = "2 mm";
-  $$(".pp-paper-btn").forEach(b => b.classList.remove("active"));
-  $('.pp-paper-btn[data-paper="4x6"]').classList.add("active");
-  $$(".pp-orient-btn").forEach(b => b.classList.remove("active"));
-  $('.pp-orient-btn[data-orient="portrait"]').classList.add("active");
 
   goToStep(1);
 }
