@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kannu Jaat cropping Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+    <style>
+        /* ===================== 1. DESIGN TOKENS ===================== */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #0f766e;
+            --accent-dark: #115e59;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --danger: #dc2626;
+            --purple: #7c3aed;
+            --sky: #0284c7;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --surface: #f8fafc;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --radius: 10px;
+            --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+        .container { max-width: 1420px; margin: 0 auto; }
+
+        /* ===================== 2. HEADER & OVERLAYS ===================== */
+        .header { text-align: center; margin-bottom: 12px; }
+        .header h1 { margin: 0; color: var(--primary); font-size: 21px; letter-spacing: -0.2px; }
+        .header p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+
+        #dropOverlay {
+            position: fixed;
+            inset: 12px;
+            background: rgba(37, 99, 235, 0.9);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #fff;
+            border: 4px dashed #fff;
+            border-radius: 16px;
+            pointer-events: none;
+        }
+        #dropOverlay.active { display: flex; }
+        #dropOverlay .drop-icon { font-size: 54px; margin-bottom: 8px; }
+        #dropOverlay .drop-title { font-size: 23px; font-weight: 800; }
+        #dropOverlay .drop-sub { font-size: 13.5px; opacity: 0.92; margin-top: 4px; }
+
+        #toastBox {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9998;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+            max-width: 390px;
+        }
+        #toastBox.show { opacity: 1; transform: translateY(0); }
+
+        /* ===================== 3. TOP CONTROL BAR ===================== */
+        .control-panel {
+            background: var(--card);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 14px;
+        }
+        .input-group { display: flex; flex-direction: column; gap: 4px; }
+        label { font-size: 11.5px; font-weight: 700; color: #334155; }
+        input[type="file"], input[type="text"], input[type="number"], select {
+            padding: 6.5px 9px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12.5px;
+            background: #fff;
+            color: var(--text);
+        }
+        input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+
+        .paste-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--accent);
+            background: #f0fdfa;
+            border: 1px dashed #5eead4;
+            padding: 6.5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .paste-badge:hover { background: #ccfbf1; }
+
+        /* ===================== 4. BUTTONS ===================== */
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: 1px solid transparent;
+            padding: 7.5px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12.5px;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-front { background: var(--sky); }
+        .btn-front:hover { background: #0369a1; }
+        .btn-back { background: var(--purple); }
+        .btn-back:hover { background: #6d28d9; }
+        .btn-print { background: var(--success); font-size: 13.5px; padding: 9.5px 18px; }
+        .btn-print:hover { background: #15803d; }
+        .btn-auto { background: var(--warning); }
+        .btn-auto:hover { background: #c2410c; }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: var(--accent-dark); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-outline { background: var(--surface); color: #334155; border-color: var(--border); }
+        .btn-outline:hover { background: #e2e8f0; }
+        .btn-sm { padding: 4.5px 8.5px; font-size: 11.5px; }
+        .btn-xs { padding: 3px 6.5px; font-size: 11px; }
+        .btn-marked { background: #dcfce7 !important; color: #166534 !important; border-color: #22c55e !important; }
+        .btn-active-side { background: #dbeafe !important; color: #1d4ed8 !important; border-color: #3b82f6 !important; }
+
+        /* ===================== 5. WORKSPACE LAYOUT ===================== */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.06fr 0.94fr;
+            gap: 16px;
+            align-items: start;
+        }
+        @media (max-width: 1020px) { .workspace { grid-template-columns: 1fr; } }
+
+        .box {
+            background: var(--card);
+            padding: 14px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .box h3 {
+            margin: 0 0 10px;
+            font-size: 14.5px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Mode Switcher */
+        .crop-mode-bar {
+            display: flex;
+            gap: 6px;
+            background: var(--bg);
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .crop-mode-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #475569;
+            transition: 0.15s;
+        }
+        .crop-mode-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+        }
+
+        /* ===================== 6. PRESETS & CALIBRATION ===================== */
+        .preset-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--surface);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+        }
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .preset-status {
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 4px 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Collapsible Fine-Tune Coordinate Editor */
+        .coord-editor {
+            display: none;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            padding: 9px;
+            gap: 8px;
+            flex-direction: column;
+        }
+        .coord-editor.open { display: flex; }
+        .coord-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        @media (max-width: 560px) { .coord-grid { grid-template-columns: repeat(2, 1fr); } }
+        .coord-grid .input-group input {
+            width: 100%;
+            padding: 4.5px 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .nudge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 7px;
+        }
+
+        .perspective-bar {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            background: #ecfeff;
+            border: 1px solid #a5f3fc;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 11.5px;
+            color: #155e75;
+        }
+
+        /* ===================== 7. EDITOR CANVASES ===================== */
+        .img-container {
+            width: 100%;
+            height: 375px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 6px;
+            position: relative;
+        }
+        .img-container img { max-width: 100%; max-height: 100%; display: block; }
+        .empty-drop-hint {
+            position: absolute;
+            color: #94a3b8;
+            text-align: center;
+            pointer-events: none;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .empty-drop-hint b { color: #e2e8f0; }
+
+        #perspectiveContainer {
+            width: 100%;
+            height: 375px;
+            background: #0f172a;
+            border-radius: 6px;
+            position: relative;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+            touch-action: none;
+        }
+        #perspectiveCanvas { display: block; cursor: crosshair; max-width: 100%; max-height: 100%; }
+
+        /* Straighten & Zoom Bar */
+        .straighten-bar {
+            margin-top: 10px;
+            background: var(--surface);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .straighten-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            min-width: 210px;
+        }
+        .straighten-slider-wrap input[type="range"] { flex: 1; }
+        .angle-badge {
+            min-width: 46px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--primary);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        /* ===================== 8. ENHANCE & FILTERS ===================== */
+        .enhance-panel {
+            margin-top: 10px;
+            background: var(--surface);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .enhance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+        .pill {
+            padding: 4px 9px;
+            font-size: 11.5px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            color: #475569;
+        }
+        .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .sliders-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 700px) { .sliders-grid { grid-template-columns: repeat(2, 1fr); } }
+        .slider-item { display: flex; flex-direction: column; gap: 2px; }
+        .slider-item span { font-size: 11px; font-weight: 600; color: #475569; display: flex; justify-content: space-between; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        /* Target Slot Action Bar */
+        .slot-selector-bar {
+            margin-top: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 9px 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===================== 9. RIGHT PANEL & A4 SHEET ===================== */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 7px;
+            background: var(--surface);
+            padding: 9px;
+            border-radius: 7px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 9px;
+        }
+        @media (max-width: 720px) { .settings-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 460px) { .settings-grid { grid-template-columns: repeat(2, 1fr); } }
+        .settings-grid input, .settings-grid select { width: 100%; padding: 5px 6px; font-size: 12px; }
+
+        .calibration-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            background: #fefce8;
+            border: 1px solid #fde047;
+            padding: 7px 10px;
+            border-radius: 6px;
+            margin-bottom: 9px;
+            font-size: 11.5px;
+        }
+        .calibration-bar input[type="number"] { width: 60px; padding: 3.5px 5px; font-size: 12px; }
+
+        .overflow-alert {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .overflow-alert.show { display: block; }
+
+        .mode-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 9px;
+            background: var(--bg);
+            padding: 4px;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 95px;
+            padding: 7px 5px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #475569;
+            transition: 0.15s;
+        }
+        .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+        /* Responsive Scaled A4 Wrapper */
+        .a4-wrapper {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            background: #cbd5e1;
+            padding: 14px;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .a4-scale-box {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .a4-sheet {
+            background: #fff;
+            position: relative;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+            transform-origin: top left;
+        }
+        .a4-sheet.portrait { width: 210mm; height: 297mm; }
+        .a4-sheet.landscape { width: 297mm; height: 210mm; }
+
+        /* Exact ISO/IEC 7810 ID-1 PVC Card Size: 85.6mm x 54.0mm */
+        .id-slot {
+            width: 85.6mm !important;
+            height: 54mm !important;
+            min-width: 85.6mm !important;
+            max-width: 85.6mm !important;
+            min-height: 54mm !important;
+            max-height: 54mm !important;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1.5px dashed #94a3b8;
+            background: #f8fafc;
+            cursor: pointer;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .id-slot.is-selected {
+            box-shadow: 0 0 0 1.4mm rgba(37, 99, 235, 0.35);
+            border-color: var(--primary);
+        }
+        .id-slot.has-img {
+            border: none;
+            background: transparent;
+        }
+        .id-slot.has-img.border-thin { outline: 0.25mm solid #cbd5e1; }
+        .id-slot.has-img.border-dashed { outline: 0.3mm dashed #64748b; }
+        .id-slot.has-img.border-none { outline: none; }
+
+        .id-slot img {
+            width: 85.6mm !important;
+            height: 54mm !important;
+            object-fit: fill !important;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .slot-placeholder {
+            font-size: 13px;
+            color: #64748b;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.35;
+            user-select: none;
+        }
+        .slot-clear-btn {
+            position: absolute;
+            top: 2mm;
+            right: 2mm;
+            width: 7mm;
+            height: 7mm;
+            border-radius: 50%;
+            border: none;
+            background: rgba(220, 38, 38, 0.9);
+            color: #fff;
+            font-size: 4.5mm;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+        .id-slot.has-img:hover .slot-clear-btn { display: flex; }
+
+        .guide-text {
+            font-size: 11.5px;
+            color: #1e3a8a;
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 8px 11px;
+            border-radius: 5px;
+            margin-top: 10px;
+            line-height: 1.48;
+        }
+
+        /* ===================== 10. EXACT 1:1 PRINT STYLES ===================== */
+        @media print {
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #dropOverlay, #toastBox, .header, .control-panel, .box:first-child,
+            .guide-text, .print-hide, .mode-tabs, .settings-grid,
+            .calibration-bar, .overflow-alert, .slot-clear-btn {
+                display: none !important;
+            }
+            .container, .workspace, .box, .a4-wrapper, .a4-scale-box {
+                width: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                background: transparent !important;
+                display: block !important;
+                border: none !important;
+            }
+            .a4-sheet {
+                transform: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                position: relative !important;
+            }
+            .id-slot:not(.has-img) { display: none !important; }
+            .id-slot.is-selected { box-shadow: none !important; }
+            .id-slot.has-img.border-thin { outline: 0.2mm solid #d1d5db !important; }
+            .id-slot.has-img.border-dashed { outline: 0.25mm dashed #94a3b8 !important; }
+            .id-slot.has-img.border-none { outline: none !important; }
+        }
+    </style>
+    <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 0; }</style>
+</head>
+<body>
+
+<div id="dropOverlay">
+    <div class="drop-icon">📥</div>
+    <div class="drop-title">फाइल यहाँ छोड़ें (Drop PDF / Image)</div>
+    <div class="drop-sub">PDF या WhatsApp फोटो तुरंत एडिटर में खुल जाएगी</div>
+</div>
+
+<div id="toastBox" role="status" aria-live="polite"></div>
+
+<!-- Live SVG Sharpen Filter -->
+<svg width="0" height="0" style="position:absolute; visibility:hidden;" aria-hidden="true">
+    <defs>
+        <filter id="liveSharpenFilter">
+            <feConvolveMatrix id="liveSharpenMatrix" order="3" preserveAlpha="true" kernelMatrix="0 0 0 0 1 0 0 0 0" />
+        </filter>
+    </defs>
+</svg>
+
+<div class="container">
+    <div class="header">
+        <h1>Kannu Jaat cropping Tools</h1>
+        <p>Exact Pixel Auto-Extract (F+B) | Live Preset Calibration & Mirroring | 4-Corner Straighten | 85.6 × 54 mm Lock</p>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="control-panel">
+        <div class="input-group">
+            <label for="fileInput">1. फाइल चुनें (PDF / Image)</label>
+            <input type="file" id="fileInput" accept=".pdf,image/*">
+        </div>
+        <div class="input-group">
+            <label>⚡ Fast Input</label>
+            <button type="button" class="paste-badge" id="btnClipboardPaste" title="WhatsApp Web से Copy की गई इमेज सीधे पेस्ट करें">
+                📋 Ctrl+V Paste / 📥 Drag & Drop
+            </button>
+        </div>
+        <div class="input-group" id="pdfControls" style="display:none;">
+            <label for="pdfPassword">PDF पासवर्ड</label>
+            <div style="display:flex; gap:5px;">
+                <input type="text" id="pdfPassword" placeholder="उदा. RAVI1995" style="width:125px;">
+                <button type="button" class="btn" id="btnUnlockPdf">🔓 Unlock</button>
+            </div>
+        </div>
+        <div class="input-group" id="pageControls" style="display:none;">
+            <label for="pageSelect">PDF पेज</label>
+            <select id="pageSelect"></select>
+        </div>
+        <div class="input-group">
+            <label for="pageOrientation">📄 Orientation</label>
+            <select id="pageOrientation">
+                <option value="portrait" selected>Portrait (खड़ा)</option>
+                <option value="landscape">Landscape (आड़ा)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="dpiSelect">🖨️ Print DPI</label>
+            <select id="dpiSelect">
+                <option value="300">300 DPI (Fast)</option>
+                <option value="600" selected>600 DPI (HD)</option>
+                <option value="900">900 DPI (Ultra)</option>
+                <option value="1200">1200 DPI (Max)</option>
+            </select>
+        </div>
+        <div style="margin-left:auto;">
+            <button type="button" class="btn btn-print" id="btnPrint">🖨️ Print (100% Scale)</button>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <!-- LEFT PANEL: EDITOR, PRESETS, ENHANCEMENT -->
+        <div class="box">
+            <h3>
+                <span>2. क्रॉपिंग, Auto-Extract और Preset Calibration</span>
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:#15803d; cursor:pointer;">
+                    <input type="checkbox" id="chkLockAspect" checked>
+                    🔒 Lock 85.6 × 54 Ratio
+                </label>
+            </h3>
+
+            <!-- Mode Toggle -->
+            <div class="crop-mode-bar">
+                <button type="button" class="crop-mode-btn active" id="modeStandardBtn">✂️ Standard Crop & Presets</button>
+                <button type="button" class="crop-mode-btn" id="modePerspectiveBtn">📐 4-Corner Perspective (WhatsApp Fix)</button>
+                <button type="button" class="btn btn-outline btn-sm" id="restoreOrigBtn" style="display:none; color:#b45309; border-color:#f59e0b;">↩️ Original Photo</button>
+            </div>
+
+            <!-- Presets & Calibration Panel -->
+            <div class="preset-bar" id="presetBar">
+                <div class="preset-row">
+                    <label for="presetSelect" style="margin:0;">📐 Preset:</label>
+                    <select id="presetSelect" style="flex:1; min-width:190px; font-weight:600;"></select>
+                    <button type="button" class="btn btn-auto btn-sm" id="btnAutoExtract" title="Preset के exact coordinates से Front और Back दोनों 1 क्लिक में काटें">⚡ Auto-Extract F+B</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnPreviewFront" title="Preset का Front बॉक्स देखें">👁️ F</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnPreviewBack" title="Preset का Back बॉक्स देखें">👁️ B</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnToggleCoordEditor" title="X, Y, W, H मैन्युअल सेट करें">⚙️ Adjust</button>
+                </div>
+
+                <div class="preset-row">
+                    <input type="text" id="presetName" placeholder="नया नाम या चुना हुआ Preset अपडेट करें" style="flex:1; min-width:155px; padding:5px 8px; font-size:11.5px;">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnMarkFront" title="मौजूदा क्रॉप बॉक्स को Front के रूप में सेट करें">📌 Set F</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnMarkBack" title="मौजूदा क्रॉप बॉक्स को Back के रूप में सेट करें">📌 Set B</button>
+                    <button type="button" class="btn btn-accent btn-sm" id="btnSavePreset" title="Preset सेव / अपडेट करें">💾 Save</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnDeletePreset" style="color:var(--danger);" title="कस्टम Preset हटाएं या डिफ़ॉल्ट रीसेट करें">🗑️</button>
+                </div>
+
+                <!-- Fine-Tune Coordinates & Backup Drawer -->
+                <div class="coord-editor" id="coordEditor">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <div style="display:flex; gap:5px; align-items:center;">
+                            <span style="font-size:11.5px; font-weight:700; color:#0f172a;">🎯 Fine-Tune Side:</span>
+                            <button type="button" class="btn btn-outline btn-xs btn-active-side" id="btnEditSideFront">FRONT</button>
+                            <button type="button" class="btn btn-outline btn-xs" id="btnEditSideBack">BACK</button>
+                        </div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-xs" id="btnMirrorFtoB" title="Front की ऊँचाई/चौड़ाई कॉपी करके Back को दाईं तरफ सेट करें">↔️ Mirror F→B</button>
+                            <button type="button" class="btn btn-outline btn-xs" id="btnSyncRatioH" title="Height को 85.6:54 रेश्यो के अनुसार सेट करें">📐 Fix Ratio</button>
+                        </div>
+                    </div>
+
+                    <div class="coord-grid">
+                        <div class="input-group">
+                            <label for="coordX">Left X (%)</label>
+                            <input type="number" id="coordX" step="0.1" min="0" max="99">
+                        </div>
+                        <div class="input-group">
+                            <label for="coordY">Top Y (%)</label>
+                            <input type="number" id="coordY" step="0.1" min="0" max="99">
+                        </div>
+                        <div class="input-group">
+                            <label for="coordW">Width W (%)</label>
+                            <input type="number" id="coordW" step="0.1" min="1" max="100">
+                        </div>
+                        <div class="input-group">
+                            <label for="coordH">Height H (%)</label>
+                            <input type="number" id="coordH" step="0.1" min="1" max="100">
+                        </div>
+                    </div>
+
+                    <div class="nudge-row">
+                        <div style="display:flex; gap:4px; align-items:center;">
+                            <span style="font-size:11px; font-weight:600; color:#475569;">Nudge:</span>
+                            <button type="button" class="btn btn-outline btn-xs" data-nudge="-0.2,0">◀</button>
+                            <button type="button" class="btn btn-outline btn-xs" data-nudge="0.2,0">▶</button>
+                            <button type="button" class="btn btn-outline btn-xs" data-nudge="0,-0.2">▲</button>
+                            <button type="button" class="btn btn-outline btn-xs" data-nudge="0,0.2">▼</button>
+                            <span style="font-size:10.5px; color:#64748b;">(या कीबोर्ड Arrow keys)</span>
+                        </div>
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="btn btn-outline btn-xs" id="btnExportPresets" title="अपने सभी Presets JSON फाइल में सेव करें">📤 Export</button>
+                            <button type="button" class="btn btn-outline btn-xs" id="btnImportPresets" title="JSON से Presets लोड करें">📥 Import</button>
+                            <input type="file" id="importPresetsInput" accept=".json" style="display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preset-status" id="presetStatus">
+                    <span>💡 खुद सेट करने के लिए: Front पर बॉक्स रखें → <b>📌 Set F</b>, Back पर रखें → <b>📌 Set B</b> → <b>💾 Save</b>।</span>
+                    <label style="display:inline-flex; align-items:center; gap:4px; font-weight:600; cursor:pointer; font-size:11px;">
+                        <input type="checkbox" id="chkAutoApplyOnLoad"> Auto-Apply
+                    </label>
+                </div>
+            </div>
+
+            <!-- 4-Corner Perspective Controls -->
+            <div class="perspective-bar" id="perspectiveBar">
+                <span>🎯 कार्ड के चारों कोनों (1-TL, 2-TR, 3-BR, 4-BL) पर डॉट्स खींचकर सेट करें।</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-accent btn-sm" id="btnFlattenPerspective">✨ Flatten & Edit</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="btnResetPerspective">↺ Reset Corners</button>
+                </div>
+            </div>
+
+            <!-- Standard Cropper Canvas -->
+            <div class="img-container" id="standardContainer">
+                <div class="empty-drop-hint" id="emptyDropHint">
+                    📥 <b>PDF या Photo यहाँ Drag & Drop करें</b><br>
+                    या WhatsApp Web से Copy करके सीधे <b>Ctrl + V</b> दबाएं
+                </div>
+                <img id="sourceImage" src="" alt="" style="display:none;">
+            </div>
+
+            <!-- 4-Corner Perspective Canvas -->
+            <div id="perspectiveContainer">
+                <canvas id="perspectiveCanvas"></canvas>
+            </div>
+
+            <!-- Fine Rotation & Zoom Controls -->
+            <div class="straighten-bar" id="straightenBar">
+                <div class="straighten-slider-wrap">
+                    <label for="rngRotate">📐 Straighten:</label>
+                    <button type="button" class="btn btn-outline btn-xs" id="btnRotMinus">-1°</button>
+                    <input type="range" id="rngRotate" min="-45" max="45" step="0.5" value="0">
+                    <button type="button" class="btn btn-outline btn-xs" id="btnRotPlus">+1°</button>
+                    <span class="angle-badge" id="valRotate">0°</span>
+                    <button type="button" class="btn btn-outline btn-xs" id="btnRotReset">0°</button>
+                </div>
+                <div style="display:flex; gap:4px; align-items:center;">
+                    <button type="button" class="btn btn-outline btn-xs" id="btnZoomOut" title="Zoom Out">🔍-</button>
+                    <button type="button" class="btn btn-outline btn-xs" id="btnZoomIn" title="Zoom In">🔍+</button>
+                    <button type="button" class="btn btn-outline btn-xs" id="btnZoomFit" title="Fit Image">⛶ Fit</button>
+                </div>
+            </div>
+
+            <!-- Enhance & Filters -->
+            <div class="enhance-panel">
+                <div class="enhance-header">
+                    <div class="filter-pills" id="filterPills">
+                        <button type="button" class="pill active" data-filter="normal">Original</button>
+                        <button type="button" class="pill" data-filter="whatsapp">📱 WhatsApp Fix</button>
+                        <button type="button" class="pill" data-filter="auto">✨ Auto Enhance</button>
+                        <button type="button" class="pill" data-filter="doc">📄 Clear Doc</button>
+                        <button type="button" class="pill" data-filter="bw">⚫ B&W Sharp</button>
+                    </div>
+                    <button type="button" class="pill" id="btnResetFilters" style="color:var(--danger);">↺ Reset</button>
+                </div>
+                <div class="sliders-grid">
+                    <div class="slider-item">
+                        <span>Brightness <b id="valBright">100%</b></span>
+                        <input type="range" id="rngBright" min="50" max="160" value="100">
+                    </div>
+                    <div class="slider-item">
+                        <span>Contrast <b id="valContrast">100%</b></span>
+                        <input type="range" id="rngContrast" min="50" max="180" value="100">
+                    </div>
+                    <div class="slider-item">
+                        <span>Saturation <b id="valSat">100%</b></span>
+                        <input type="range" id="rngSat" min="0" max="180" value="100">
+                    </div>
+                    <div class="slider-item">
+                        <span>Sharpness <b id="valSharp">0%</b></span>
+                        <input type="range" id="rngSharp" min="0" max="100" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Card Slot & Actions -->
+            <div class="slot-selector-bar">
+                <div class="input-group" style="flex-direction:row; align-items:center; gap:6px;">
+                    <label for="targetCardIndex" style="font-size:12px; color:#1e3a8a;">Target:</label>
+                    <select id="targetCardIndex" style="font-weight:700; border-color:var(--primary);">
+                        <option value="0">Card #1</option>
+                        <option value="1">Card #2</option>
+                        <option value="2">Card #3</option>
+                        <option value="3">Card #4</option>
+                        <option value="4">Card #5</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-front" id="btnCropFront">1️⃣ Set FRONT</button>
+                <button type="button" class="btn btn-back" id="btnCropBack">2️⃣ Set BACK</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnSwapCard" title="इस कार्ड का Front और Back आपस में बदलें">⇄ Swap</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnRotateLeft">↺ -90°</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnRotateRight">↻ +90°</button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: A4 SHEET, MARGINS, CALIBRATION -->
+        <div class="box">
+            <h3 class="print-hide">3. A4 लेआउट, मार्जिन और Duplex Calibration</h3>
+
+            <div class="settings-grid print-hide">
+                <div class="input-group">
+                    <label for="cardCount">Cards</label>
+                    <select id="cardCount">
+                        <option value="1" selected>1 Card</option>
+                        <option value="2">2 Cards</option>
+                        <option value="3">3 Cards</option>
+                        <option value="4">4 Cards</option>
+                        <option value="5">5 Cards</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="marginTop">Top (mm)</label>
+                    <input type="number" id="marginTop" value="15" min="0" max="200" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label for="marginSide">Side (mm)</label>
+                    <input type="number" id="marginSide" value="15" min="0" max="150" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label for="cardGap">Gap (mm)</label>
+                    <input type="number" id="cardGap" value="5" min="0" max="60" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label for="roundCorner">Corner</label>
+                    <input type="number" id="roundCorner" value="3" min="0" max="12" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label for="cutBorder">Cut Line</label>
+                    <select id="cutBorder">
+                        <option value="thin" selected>Thin Line</option>
+                        <option value="dashed">Dashed</option>
+                        <option value="none">None</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="calibration-bar print-hide">
+                <span style="font-weight:700; color:#854d0e;">🎯 Back Side Shift (Duplex Alignment):</span>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <label for="backShiftX">X (mm):</label>
+                    <input type="number" id="backShiftX" value="0" min="-15" max="15" step="0.5">
+                    <label for="backShiftY">Y (mm):</label>
+                    <input type="number" id="backShiftY" value="0" min="-15" max="15" step="0.5">
+                </div>
+            </div>
+
+            <div class="overflow-alert print-hide" id="overflowAlert"></div>
+
+            <div class="mode-tabs print-hide" id="printModeTabs">
+                <button type="button" class="tab-btn active" data-step="front">Duplex 1: FRONT</button>
+                <button type="button" class="tab-btn" data-step="back">Duplex 2: BACK</button>
+                <button type="button" class="tab-btn" data-step="both-h">Single: Both (↔)</button>
+                <button type="button" class="tab-btn" data-step="both-v">Single: Both (↕)</button>
+            </div>
+
+            <div class="a4-wrapper" id="a4Wrapper">
+                <div class="a4-scale-box" id="a4ScaleBox">
+                    <div class="a4-sheet portrait" id="a4Sheet"></div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:6px;" class="print-hide">
+                <span style="font-size:11px; color:var(--muted);">*स्लॉट पर क्लिक करके Target चुनें | Hover पर × से एक कार्ड हटाएं।</span>
+                <button type="button" class="btn btn-danger btn-sm" id="btnResetAll">🗑️ Clear All Cards</button>
+            </div>
+
+            <div class="guide-text print-hide">
+                <strong>⚠️ सटीक 1:1 प्रिंट और Preset टिप्स:</strong><br>
+                1. <b>Preset Calibration:</b> यदि किसी PDF का बॉक्स 1–2mm खिसका हो, तो बॉक्स सही जगह रखकर <b>📌 Set F</b> दबाएं, फिर <b>⚙️ Adjust → ↔️ Mirror F→B</b> या <b>📌 Set B</b> करके <b>💾 Save</b> दबा दें—हमेशा के लिए 100% सटीक सेव हो जाएगा।<br>
+                2. <b>Print Scale:</b> प्रिंट करते समय <b>More Settings → Scale = 100% (Actual Size)</b> ही रखें।
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
+<script>
+(() => {
+    'use strict';
+
+    /* =========================================================================
+       1. CENTRAL CONFIGURATION (UPDATE-FRIENDLY — EDIT DEFAULTS ONLY HERE)
+       ========================================================================= */
+    const CONFIG = {
+        CARD_W_MM: 85.6,
+        CARD_H_MM: 54.0,
+        get CARD_RATIO() { return this.CARD_W_MM / this.CARD_H_MM; },
+        MAX_CARDS: 5,
+        PDF_WORKER_URL: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
+
+        STORAGE_KEYS: {
+            SETTINGS: 'id_studio_v6_settings',
+            PRESETS:  'id_crop_presets' // Backward-compatible with v5 saved presets
+        },
+
+        DEFAULT_SETTINGS: {
+            orientation: 'portrait',
+            dpi: 600,
+            cardCount: 1,
+            marginTop: 15,
+            marginSide: 15,
+            cardGap: 5,
+            roundCorner: 3,
+            cutBorder: 'thin',
+            backShiftX: 0,
+            backShiftY: 0,
+            autoApplyPreset: false
+        },
+
+        FILTER_PRESETS: {
+            normal:   { bright: 100, contrast: 100, sat: 100, sharp: 0,  gray: false },
+            whatsapp: { bright: 106, contrast: 126, sat: 110, sharp: 45, gray: false },
+            auto:     { bright: 108, contrast: 122, sat: 115, sharp: 20, gray: false },
+            doc:      { bright: 115, contrast: 138, sat: 105, sharp: 35, gray: false },
+            bw:       { bright: 112, contrast: 155, sat: 0,   sharp: 50, gray: true  }
+        },
+
+        /* Normalized ratios (0.0 to 1.0 of naturalWidth / naturalHeight).
+           Standard A4 = 210x297mm => PVC 85.6x54mm is w: 0.407619, h: 0.181818 */
+        DEFAULT_PRESETS: {
+            '⚡ e-Aadhaar (UIDAI A4 Standard)': {
+        front: {
+                    x: 0.083684,
+                    y: 0.724435,
+                    w: 0.408421,
+                    h: 0.201723
+                },
+        back:  {
+                    x: 0.511053,
+                    y: 0.722808,
+                    w: 0.412632,
+                    h: 0.204977
+                }
+    },
+            '❌ e-Aadhaar (UIDAI Letter / Old)': {
+                front: { x: 0.0786, y: 0.7236, w: 0.396480, h: 0.193271 },
+                back:  { x: 0.5249, y: 0.7236, w: 0.396480, h: 0.193271 }
+            },
+            '⚡ e-PAN (NSDL / Protean A4)': {
+        front: {
+                    x: 0.058421,
+                    y: 0.743570,
+                    w: 0.426316,
+                    h: 0.192657
+                },
+        back:  {
+                    x: 0.515263,
+                    y: 0.745057,
+                    w: 0.424211,
+                    h: 0.194888
+                }
+    },
+            '📄 JanAadhar Card a4': {
+        front: {
+                    x: 0.062354,
+                    y: 0.618351,
+                    w: 0.428070,
+                    h: 0.188442
+                },
+        back:  {
+                    x: 0.509137,
+                    y: 0.618351,
+                    w: 0.436257,
+                    h: 0.192574
+                }
+    },
+            '⚡ Instant e-PAN (Income Tax A4)': {
+                front: { x: 0.0662, y: 0.7172, w: 0.407619, h: 0.181818 },
+                back:  { x: 0.5262, y: 0.7172, w: 0.407619, h: 0.181818 }
+            },
+            '⚡ e-EPIC (Voter ID A4)': {
+                front: { x: 0.0714, y: 0.1414, w: 0.407619, h: 0.181818 },
+                back:  { x: 0.5210, y: 0.1414, w: 0.407619, h: 0.181818 }
+            },
+            '⚡ Ayushman Bharat (PM-JAY A4)': {
+                front: { x: 0.0662, y: 0.0943, w: 0.407619, h: 0.181818 },
+                back:  { x: 0.5262, y: 0.0943, w: 0.407619, h: 0.181818 }
+            },
+            '⚡ e-Shram Card (UAN A4)': {
+                front: { x: 0.0667, y: 0.1077, w: 0.407619, h: 0.181818 },
+                back:  { x: 0.5257, y: 0.1077, w: 0.407619, h: 0.181818 }
+            }
+        }
+    };
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = CONFIG.PDF_WORKER_URL;
+
+    /* =========================================================================
+       2. APPLICATION STATE & CACHED DOM
+       ========================================================================= */
+    const State = {
+        cropMode: 'standard',     // 'standard' | 'perspective'
+        printStep: 'front',       // 'front' | 'back' | 'both-h' | 'both-v'
+        lockAspect: true,
+        grayscale: false,
+
+        // Source media
+        pdfDoc: null,
+        rawPdfBuffer: null,
+        originalSrc: null,
+        currentSrc: null,
+        naturalImg: null,         // Offscreen HTMLImageElement of currentSrc for exact slicing
+
+        // Cropper & rotation
+        cropper: null,
+        cropperReady: false,
+        baseRotation: 0,
+        fineRotation: 0,
+
+        // Calibration staging
+        editSide: 'front',        // 'front' | 'back' in coordinate editor
+        stagedFront: null,
+        stagedBack: null,
+
+        // Cards storage (ObjectURLs for low memory usage)
+        cards: Array.from({ length: CONFIG.MAX_CARDS }, () => ({ front: null, back: null })),
+
+        // 4-Corner Perspective state
+        persp: {
+            img: new Image(),
+            ready: false,
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+            drawW: 0,
+            drawH: 0,
+            corners: [
+                { x: 0, y: 0 }, { x: 100, y: 0 },
+                { x: 100, y: 100 }, { x: 0, y: 100 }
+            ],
+            dragIdx: -1
+        }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const DOM = {
+        fileInput: $('fileInput'),
+        pdfControls: $('pdfControls'),
+        pdfPassword: $('pdfPassword'),
+        pageControls: $('pageControls'),
+        pageSelect: $('pageSelect'),
+        pageOrientation: $('pageOrientation'),
+        dpiSelect: $('dpiSelect'),
+
+        chkLockAspect: $('chkLockAspect'),
+        modeStandardBtn: $('modeStandardBtn'),
+        modePerspectiveBtn: $('modePerspectiveBtn'),
+        restoreOrigBtn: $('restoreOrigBtn'),
+
+        presetBar: $('presetBar'),
+        presetSelect: $('presetSelect'),
+        presetName: $('presetName'),
+        presetStatus: $('presetStatus'),
+        chkAutoApplyOnLoad: $('chkAutoApplyOnLoad'),
+        btnMarkFront: $('btnMarkFront'),
+        btnMarkBack: $('btnMarkBack'),
+        coordEditor: $('coordEditor'),
+        btnEditSideFront: $('btnEditSideFront'),
+        btnEditSideBack: $('btnEditSideBack'),
+        coordX: $('coordX'),
+        coordY: $('coordY'),
+        coordW: $('coordW'),
+        coordH: $('coordH'),
+        importPresetsInput: $('importPresetsInput'),
+
+        perspectiveBar: $('perspectiveBar'),
+        standardContainer: $('standardContainer'),
+        emptyDropHint: $('emptyDropHint'),
+        sourceImage: $('sourceImage'),
+        perspectiveContainer: $('perspectiveContainer'),
+        perspectiveCanvas: $('perspectiveCanvas'),
+
+        straightenBar: $('straightenBar'),
+        rngRotate: $('rngRotate'),
+        valRotate: $('valRotate'),
+
+        rngBright: $('rngBright'),
+        rngContrast: $('rngContrast'),
+        rngSat: $('rngSat'),
+        rngSharp: $('rngSharp'),
+        valBright: $('valBright'),
+        valContrast: $('valContrast'),
+        valSat: $('valSat'),
+        valSharp: $('valSharp'),
+        liveSharpenMatrix: $('liveSharpenMatrix'),
+
+        targetCardIndex: $('targetCardIndex'),
+        cardCount: $('cardCount'),
+        marginTop: $('marginTop'),
+        marginSide: $('marginSide'),
+        cardGap: $('cardGap'),
+        roundCorner: $('roundCorner'),
+        cutBorder: $('cutBorder'),
+        backShiftX: $('backShiftX'),
+        backShiftY: $('backShiftY'),
+        overflowAlert: $('overflowAlert'),
+
+        a4Wrapper: $('a4Wrapper'),
+        a4ScaleBox: $('a4ScaleBox'),
+        a4Sheet: $('a4Sheet'),
+        dynamicPageStyle: $('dynamicPageStyle'),
+
+        dropOverlay: $('dropOverlay'),
+        toastBox: $('toastBox')
+    };
+
+    /* =========================================================================
+       3. STORAGE & UTILITY HELPERS
+       ========================================================================= */
+    const Storage = {
+        getJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        },
+        setJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch {
+                UI.toast('⚠️ Browser storage full/disabled है।');
+                return false;
+            }
+        },
+        loadSettings() {
+            const saved = this.getJSON(CONFIG.STORAGE_KEYS.SETTINGS, {});
+            return { ...CONFIG.DEFAULT_SETTINGS, ...saved };
+        },
+        saveSettings() {
+            this.setJSON(CONFIG.STORAGE_KEYS.SETTINGS, {
+                orientation: DOM.pageOrientation.value,
+                dpi: parseInt(DOM.dpiSelect.value, 10) || 600,
+                cardCount: parseInt(DOM.cardCount.value, 10) || 1,
+                marginTop: parseFloat(DOM.marginTop.value) || 0,
+                marginSide: parseFloat(DOM.marginSide.value) || 0,
+                cardGap: parseFloat(DOM.cardGap.value) || 0,
+                roundCorner: parseFloat(DOM.roundCorner.value) || 0,
+                cutBorder: DOM.cutBorder.value,
+                backShiftX: parseFloat(DOM.backShiftX.value) || 0,
+                backShiftY: parseFloat(DOM.backShiftY.value) || 0,
+                autoApplyPreset: DOM.chkAutoApplyOnLoad.checked
+            });
+        },
+        getCustomPresets() {
+            return this.getJSON(CONFIG.STORAGE_KEYS.PRESETS, {});
+        },
+        saveCustomPresets(obj) {
+            return this.setJSON(CONFIG.STORAGE_KEYS.PRESETS, obj);
+        }
+    };
+
+    const Utils = {
+        clamp: (val, min, max) => Math.max(min, Math.min(max, val)),
+        round6: (val) => +Number(val).toFixed(6),
+
+        // Normalize both v5 (xRatio/yRatio/wRatio/hRatio) and v6 (x/y/w/h) boxes
+        normalizeBox(box) {
+            if (!box) return null;
+            const x = box.x ?? box.xRatio;
+            const y = box.y ?? box.yRatio;
+            const w = box.w ?? box.wRatio;
+            const h = box.h ?? box.hRatio;
+            if ([x, y, w].some(v => typeof v !== 'number' || Number.isNaN(v))) return null;
+            return {
+                x: this.clamp(x, 0, 0.99),
+                y: this.clamp(y, 0, 0.99),
+                w: this.clamp(w, 0.01, 1),
+                h: (typeof h === 'number' && !Number.isNaN(h)) ? this.clamp(h, 0.01, 1) : null
+            };
+        },
+
+        normalizePreset(raw) {
+            if (!raw) return null;
+            if (raw.front || raw.back) {
+                return {
+                    front: this.normalizeBox(raw.front),
+                    back:  this.normalizeBox(raw.back)
+                };
+            }
+            const single = this.normalizeBox(raw);
+            return single ? { front: single, back: null } : null;
+        },
+
+        canvasToUrl(canvas) {
+            return new Promise((resolve) => {
+                if (canvas.toBlob) {
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(URL.createObjectURL(blob));
+                        else resolve(canvas.toDataURL('image/png'));
+                    }, 'image/png');
+                } else {
+                    resolve(canvas.toDataURL('image/png'));
+                }
+            });
+        },
+
+        revokeIfBlob(url) {
+            if (url && url.startsWith('blob:')) {
+                try { URL.revokeObjectURL(url); } catch {}
+            }
+        }
+    };
+
+    const UI = {
+        _timer: null,
+        toast(msg, duration = 2900) {
+            DOM.toastBox.textContent = msg;
+            DOM.toastBox.classList.add('show');
+            clearTimeout(this._timer);
+            this._timer = setTimeout(() => DOM.toastBox.classList.remove('show'), duration);
+        }
+    };
+
+    /* =========================================================================
+       4. FILE MANAGER (PDF, IMAGE, CLIPBOARD PASTE, DRAG & DROP)
+       ========================================================================= */
+    const FileManager = {
+        handleFile(file, sourceLabel = '') {
+            if (!file) return;
+            const isPdf = file.type === 'application/pdf' || (file.name && file.name.toLowerCase().endsWith('.pdf'));
+            const isImg = file.type && file.type.startsWith('image/');
+
+            if (!isPdf && !isImg) {
+                UI.toast('⚠️ कृपया सही PDF या Image फाइल चुनें।');
+                return;
+            }
+
+            const reader = new FileReader();
+            if (isPdf) {
+                DOM.pdfControls.style.display = 'flex';
+                DOM.pageControls.style.display = 'none';
+                reader.onload = () => {
+                    State.rawPdfBuffer = reader.result;
+                    this.openPdf('');
+                    if (sourceLabel) UI.toast(`${sourceLabel} PDF लोड हो रही है...`);
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                DOM.pdfControls.style.display = 'none';
+                DOM.pageControls.style.display = 'none';
+                reader.onload = () => {
+                    this.loadSourceImage(reader.result, true);
+                    if (sourceLabel) UI.toast(`${sourceLabel} इमेज लोड हो गई!`);
+                };
+                reader.readAsDataURL(file);
+            }
+        },
+
+        async openPdf(password) {
+            if (!State.rawPdfBuffer) {
+                UI.toast('⚠️ पहले PDF फाइल अपलोड करें।');
+                return;
+            }
+            try {
+                if (State.pdfDoc) {
+                    await State.pdfDoc.destroy();
+                    State.pdfDoc = null;
+                }
+                const dataCopy = new Uint8Array(State.rawPdfBuffer.slice(0));
+                const pdf = await pdfjsLib.getDocument({ data: dataCopy, password }).promise;
+                State.pdfDoc = pdf;
+
+                DOM.pageControls.style.display = 'flex';
+                DOM.pageSelect.innerHTML = '';
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = `Page ${i}`;
+                    DOM.pageSelect.appendChild(opt);
+                }
+                await this.renderPdfPage();
+            } catch (err) {
+                if (err && err.name === 'PasswordException') {
+                    UI.toast(password ? '❌ गलत पासवर्ड! सही पासवर्ड डालें।' : '🔒 पासवर्ड सुरक्षित PDF — ऊपर पासवर्ड डालकर Unlock दबाएं।', 4000);
+                    DOM.pdfPassword.focus();
+                } else {
+                    UI.toast('❌ PDF खोलने में समस्या: ' + (err?.message || 'Unknown error'));
+                }
+            }
+        },
+
+        async renderPdfPage() {
+            if (!State.pdfDoc) return;
+            const pageNum = parseInt(DOM.pageSelect.value, 10) || 1;
+            const page = await State.pdfDoc.getPage(pageNum);
+
+            // Adaptive HD scale: sharp text without crashing low-RAM systems
+            const dpi = parseInt(DOM.dpiSelect.value, 10) || 600;
+            const scale = Utils.clamp(dpi / 150, 3.0, 4.5);
+            const viewport = page.getViewport({ scale });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(viewport.width);
+            canvas.height = Math.round(viewport.height);
+            const ctx = canvas.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            this.loadSourceImage(canvas.toDataURL('image/png'), true);
+        },
+
+        loadSourceImage(dataUrl, isFreshOriginal) {
+            if (isFreshOriginal) {
+                State.originalSrc = dataUrl;
+                DOM.restoreOrigBtn.style.display = 'none';
+            }
+            State.currentSrc = dataUrl;
+            State.baseRotation = 0;
+            State.fineRotation = 0;
+            CropEngine.syncRotationUI();
+
+            DOM.emptyDropHint.style.display = 'none';
+            DOM.sourceImage.style.display = 'block';
+
+            const img = new Image();
+            img.onload = () => {
+                State.naturalImg = img;
+                CropEngine.init(dataUrl);
+                PerspectiveEngine.loadImage(dataUrl, true);
+            };
+            img.src = dataUrl;
+        },
+
+        async pasteFromClipboard() {
+            if (navigator.clipboard && navigator.clipboard.read) {
+                try {
+                    const items = await navigator.clipboard.read();
+                    for (const item of items) {
+                        const imgType = item.types.find(t => t.startsWith('image/'));
+                        if (imgType) {
+                            const blob = await item.getType(imgType);
+                            const file = new File([blob], 'pasted.png', { type: imgType });
+                            this.handleFile(file, '📋 Clipboard से');
+                            return;
+                        }
+                    }
+                    UI.toast('Clipboard में कोई इमेज नहीं मिली। पहले Copy Image करें और Ctrl+V दबाएं।');
+                } catch {
+                    UI.toast('कीबोर्ड पर सीधे Ctrl + V दबाएं!');
+                }
+            } else {
+                UI.toast('कीबोर्ड पर सीधे Ctrl + V दबाएं!');
+            }
+        }
+    };
+
+    /* =========================================================================
+       5. FILTER & SHARPEN ENGINE
+       ========================================================================= */
+    const FilterEngine = {
+        applyPreset(type, pillBtn) {
+            const p = CONFIG.FILTER_PRESETS[type];
+            if (!p) return;
+
+            document.querySelectorAll('#filterPills .pill').forEach(el => el.classList.remove('active'));
+            if (pillBtn) pillBtn.classList.add('active');
+
+            DOM.rngBright.value = p.bright;
+            DOM.rngContrast.value = p.contrast;
+            DOM.rngSat.value = p.sat;
+            DOM.rngSharp.value = p.sharp;
+            State.grayscale = p.gray;
+
+            this.updateLive();
+        },
+
+        reset() {
+            const first = document.querySelector('#filterPills .pill[data-filter="normal"]');
+            this.applyPreset('normal', first);
+        },
+
+        getBaseCSS() {
+            const b = DOM.rngBright.value;
+            const c = DOM.rngContrast.value;
+            const s = DOM.rngSat.value;
+            const sh = DOM.rngSharp.value;
+
+            DOM.valBright.textContent = `${b}%`;
+            DOM.valContrast.textContent = `${c}%`;
+            DOM.valSat.textContent = `${s}%`;
+            DOM.valSharp.textContent = `${sh}%`;
+
+            let str = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+            if (State.grayscale || parseInt(s, 10) === 0) str += ' grayscale(100%)';
+            return str;
+        },
+
+        getLiveCSS() {
+            let str = this.getBaseCSS();
+            const sh = parseInt(DOM.rngSharp.value, 10) || 0;
+            if (sh > 0) {
+                const k = (sh / 100) * 1.1;
+                const center = 1 + 4 * k;
+                DOM.liveSharpenMatrix.setAttribute('kernelMatrix', `0 ${-k} 0 ${-k} ${center} ${-k} 0 ${-k} 0`);
+                str += ' url(#liveSharpenFilter)';
+            }
+            return str;
+        },
+
+        updateLive() {
+            const css = this.getLiveCSS();
+            const vImg = document.querySelector('.cropper-view-box img');
+            const cImg = document.querySelector('.cropper-canvas img');
+            if (vImg) vImg.style.filter = css;
+            if (cImg) cImg.style.filter = css;
+            if (State.cropMode === 'perspective' && State.persp.ready) {
+                PerspectiveEngine.draw();
+            }
+        },
+
+        applyCanvasSharpen(ctx, w, h, sharpPercent) {
+            if (sharpPercent <= 0) return;
+            const amount = (sharpPercent / 100) * 1.2;
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const src = new Uint8ClampedArray(imgData.data);
+            const dst = imgData.data;
+
+            const centerW = 1 + 4 * amount;
+            const sideW = -amount;
+            const stride = w << 2;
+
+            for (let y = 1; y < h - 1; y++) {
+                let idx = (y * w + 1) << 2;
+                for (let x = 1; x < w - 1; x++) {
+                    const up = idx - stride;
+                    const dn = idx + stride;
+                    const lt = idx - 4;
+                    const rt = idx + 4;
+
+                    dst[idx]     = src[idx]     * centerW + (src[up]     + src[dn]     + src[lt]     + src[rt])     * sideW;
+                    dst[idx + 1] = src[idx + 1] * centerW + (src[up + 1] + src[dn + 1] + src[lt + 1] + src[rt + 1]) * sideW;
+                    dst[idx + 2] = src[idx + 2] * centerW + (src[up + 2] + src[dn + 2] + src[lt + 2] + src[rt + 2]) * sideW;
+                    idx += 4;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+        },
+
+        async finalizeCardCanvas(rawCanvas, targetW, targetH) {
+            const out = document.createElement('canvas');
+            out.width = targetW;
+            out.height = targetH;
+            const ctx = out.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.filter = this.getBaseCSS();
+            ctx.drawImage(rawCanvas, 0, 0, targetW, targetH);
+            ctx.filter = 'none';
+
+            const sharp = parseInt(DOM.rngSharp.value, 10) || 0;
+            if (sharp > 0) this.applyCanvasSharpen(ctx, targetW, targetH, sharp);
+
+            return Utils.canvasToUrl(out);
+        }
+    };
+
+    /* =========================================================================
+       6. STANDARD CROPPER ENGINE
+       ========================================================================= */
+    const CropEngine = {
+        _syncingFromCoords: false,
+
+        init(imgSrc) {
+            if (State.cropper) {
+                State.cropper.destroy();
+                State.cropper = null;
+            }
+            State.cropperReady = false;
+            DOM.sourceImage.src = imgSrc;
+
+            State.cropper = new Cropper(DOM.sourceImage, {
+                aspectRatio: State.lockAspect ? CONFIG.CARD_RATIO : NaN,
+                viewMode: 0,
+                autoCropArea: 0.65,
+                responsive: true,
+                background: false,
+                ready: () => {
+                    State.cropperReady = true;
+                    State.cropper.rotateTo(State.baseRotation + State.fineRotation);
+                    FilterEngine.updateLive();
+
+                    if (DOM.chkAutoApplyOnLoad.checked && DOM.presetSelect.value) {
+                        PresetManager.applySelected('front', true);
+                    } else {
+                        PresetManager.syncCoordInputsFromCropper();
+                    }
+                },
+                crop: () => {
+                    if (!this._syncingFromCoords && State.cropperReady) {
+                        PresetManager.syncCoordInputsFromCropper();
+                    }
+                }
+            });
+        },
+
+        setAspectLock(locked) {
+            State.lockAspect = locked;
+            if (State.cropper && State.cropperReady) {
+                const prev = State.cropper.getData();
+                State.cropper.setAspectRatio(locked ? CONFIG.CARD_RATIO : NaN);
+                if (locked && prev.width > 0) {
+                    State.cropper.setData({
+                        x: prev.x,
+                        y: prev.y,
+                        width: prev.width,
+                        height: prev.width / CONFIG.CARD_RATIO
+                    });
+                }
+            }
+        },
+
+        syncRotationUI() {
+            DOM.rngRotate.value = State.fineRotation;
+            DOM.valRotate.textContent = (State.fineRotation > 0 ? '+' : '') + State.fineRotation + '°';
+        },
+
+        applyRotation() {
+            if (State.cropper && State.cropperReady) {
+                State.cropper.rotateTo(State.baseRotation + State.fineRotation);
+            }
+        },
+
+        resetRotationIfNeeded() {
+            if (State.baseRotation !== 0 || State.fineRotation !== 0) {
+                State.baseRotation = 0;
+                State.fineRotation = 0;
+                this.syncRotationUI();
+                this.applyRotation();
+            }
+        },
+
+        nudgeBoxPx(dx, dy) {
+            if (!State.cropper || !State.cropperReady) return;
+            const d = State.cropper.getData();
+            State.cropper.setData({ x: d.x + dx, y: d.y + dy, width: d.width, height: d.height });
+        },
+
+        rotate90(deg) {
+            if (State.cropMode === 'perspective') {
+                if (!State.persp.ready) return;
+                const img = State.persp.img;
+                const c = document.createElement('canvas');
+                c.width = img.naturalHeight;
+                c.height = img.naturalWidth;
+                const ctx = c.getContext('2d');
+                ctx.translate(c.width / 2, c.height / 2);
+                ctx.rotate((deg * Math.PI) / 180);
+                ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+                FileManager.loadSourceImage(c.toDataURL('image/png'), false);
+                return;
+            }
+            State.baseRotation = (State.baseRotation + deg) % 360;
+            this.applyRotation();
+        },
+
+        getCurrentBoxRatio() {
+            if (!State.cropper || !State.cropperReady || !State.naturalImg) return null;
+            const d = State.cropper.getData();
+            const nw = State.naturalImg.naturalWidth;
+            const nh = State.naturalImg.naturalHeight;
+            if (!nw || !nh) return null;
+            return {
+                x: Utils.round6(Utils.clamp(d.x / nw, 0, 0.99)),
+                y: Utils.round6(Utils.clamp(d.y / nh, 0, 0.99)),
+                w: Utils.round6(Utils.clamp(d.width / nw, 0.01, 1)),
+                h: Utils.round6(Utils.clamp(d.height / nh, 0.01, 1))
+            };
+        },
+
+        /* Exact placement without aspectRatio reset drift */
+        setBoxFromRatio(box) {
+            if (!State.cropper || !State.cropperReady || !State.naturalImg || !box) return;
+            this.resetRotationIfNeeded();
+
+            const nw = State.naturalImg.naturalWidth;
+            const nh = State.naturalImg.naturalHeight;
+            const x = box.x * nw;
+            const y = box.y * nh;
+            const width = box.w * nw;
+            const height = box.h ? (box.h * nh) : (width / CONFIG.CARD_RATIO);
+
+            this._syncingFromCoords = true;
+            // Temporarily unlock aspect ratio if exact box ratio slightly differs from 85.6/54
+            const boxRatio = width / height;
+            const needsFree = Math.abs(boxRatio - CONFIG.CARD_RATIO) > 0.015;
+            if (needsFree && State.lockAspect) {
+                State.cropper.setAspectRatio(NaN);
+            }
+
+            State.cropper.setData({ x, y, width, height });
+
+            if (needsFree && State.lockAspect) {
+                // Keep exact box visual; user can manually resize freely or toggle lock
+                DOM.chkLockAspect.checked = false;
+                State.lockAspect = false;
+            }
+            this._syncingFromCoords = false;
+            PresetManager.syncCoordInputsFromCropper();
+        },
+
+        /* Pixel-exact direct slice from natural full-res source image (immune to Cropper zoom/pan bugs) */
+        sliceNaturalCanvas(box, targetW, targetH) {
+            if (!State.naturalImg || !box) return null;
+            const nw = State.naturalImg.naturalWidth;
+            const nh = State.naturalImg.naturalHeight;
+
+            const sx = box.x * nw;
+            const sy = box.y * nh;
+            const sw = box.w * nw;
+            const sh = box.h ? (box.h * nh) : (sw / CONFIG.CARD_RATIO);
+
+            const c = document.createElement('canvas');
+            c.width = targetW;
+            c.height = targetH;
+            const ctx = c.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(State.naturalImg, sx, sy, sw, sh, 0, 0, targetW, targetH);
+            return c;
+        }
+    };
+
+    /* =========================================================================
+       7. PRESET MANAGER (EXACT AUTO-EXTRACT + SELF-CALIBRATION + EXPORT/IMPORT)
+       ========================================================================= */
+    const PresetManager = {
+        getAll() {
+            const custom = Storage.getCustomPresets();
+            const merged = {};
+            for (const [k, v] of Object.entries(CONFIG.DEFAULT_PRESETS)) {
+                merged[k] = Utils.normalizePreset(v);
+            }
+            for (const [k, v] of Object.entries(custom)) {
+                const norm = Utils.normalizePreset(v);
+                if (norm) merged[k] = norm;
+            }
+            return merged;
+        },
+
+        refreshDropdown(selectName = null) {
+            const prev = selectName ?? DOM.presetSelect.value;
+            const all = this.getAll();
+            const custom = Storage.getCustomPresets();
+
+            DOM.presetSelect.innerHTML = '<option value="">-- Preset चुनें --</option>';
+            for (const [name, preset] of Object.entries(all)) {
+                const opt = document.createElement('option');
+                opt.value = name;
+                const isCalibratedDefault = Boolean(CONFIG.DEFAULT_PRESETS[name] && custom[name]);
+                const isDual = Boolean(preset.front && preset.back);
+                let suffix = '';
+                if (isCalibratedDefault) suffix = ' ✓(Exact)';
+                else if (!isDual) suffix = ' (Single)';
+                opt.textContent = name + suffix;
+                DOM.presetSelect.appendChild(opt);
+            }
+            if (prev && all[prev]) DOM.presetSelect.value = prev;
+        },
+
+        clearStagedMarks() {
+            State.stagedFront = null;
+            State.stagedBack = null;
+            DOM.btnMarkFront.classList.remove('btn-marked');
+            DOM.btnMarkFront.textContent = '📌 Set F';
+            DOM.btnMarkBack.classList.remove('btn-marked');
+            DOM.btnMarkBack.textContent = '📌 Set B';
+        },
+
+        setActiveEditSide(side) {
+            State.editSide = side;
+            DOM.btnEditSideFront.classList.toggle('btn-active-side', side === 'front');
+            DOM.btnEditSideBack.classList.toggle('btn-active-side', side === 'back');
+            this.previewSide(side, true);
+        },
+
+        applySelected(side = 'front', silent = false) {
+            const name = DOM.presetSelect.value;
+            if (!name) return;
+            DOM.presetName.value = name;
+            this.clearStagedMarks();
+
+            if (!State.cropperReady) return;
+            const preset = this.getAll()[name];
+            if (!preset) return;
+
+            const box = (side === 'back' && preset.back) ? preset.back : (preset.front || preset.back);
+            if (!box) return;
+
+            State.editSide = (side === 'back' && preset.back) ? 'back' : 'front';
+            DOM.btnEditSideFront.classList.toggle('btn-active-side', State.editSide === 'front');
+            DOM.btnEditSideBack.classList.toggle('btn-active-side', State.editSide === 'back');
+
+            CropEngine.setBoxFromRatio(box);
+            if (!silent) UI.toast(`📐 Preset "${name}" (${State.editSide.toUpperCase()}) लागू हुआ`);
+        },
+
+        previewSide(side, silent = false) {
+            if (!State.cropperReady) {
+                if (!silent) UI.toast('⚠️ पहले PDF या फोटो अपलोड करें!');
+                return;
+            }
+            // Prefer staged calibration box if user just marked it
+            if (side === 'front' && State.stagedFront) {
+                CropEngine.setBoxFromRatio(State.stagedFront);
+                if (!silent) UI.toast('👁️ नया सेट किया हुआ FRONT बॉक्स दिख रहा है');
+                return;
+            }
+            if (side === 'back' && State.stagedBack) {
+                CropEngine.setBoxFromRatio(State.stagedBack);
+                if (!silent) UI.toast('👁️ नया सेट किया हुआ BACK बॉक्स दिख रहा है');
+                return;
+            }
+
+            const name = DOM.presetSelect.value;
+            if (!name) {
+                if (!silent) UI.toast('⚠️ पहले ड्रॉपडाउन से कोई Preset चुनें!');
+                return;
+            }
+            const preset = this.getAll()[name];
+            const box = preset?.[side];
+            if (!box) {
+                if (!silent) UI.toast(`⚠️ इस Preset में ${side.toUpperCase()} सेट नहीं है।`);
+                return;
+            }
+            State.editSide = side;
+            DOM.btnEditSideFront.classList.toggle('btn-active-side', side === 'front');
+            DOM.btnEditSideBack.classList.toggle('btn-active-side', side === 'back');
+            CropEngine.setBoxFromRatio(box);
+            if (!silent) UI.toast(`👁️ ${side.toUpperCase()} बॉक्स दिखाया जा रहा है`);
+        },
+
+        markSide(side) {
+            if (!State.cropperReady) {
+                UI.toast('⚠️ पहले डॉक्यूमेंट लोड करें और क्रॉप बॉक्स सेट करें!');
+                return;
+            }
+            CropEngine.resetRotationIfNeeded();
+            const ratio = CropEngine.getCurrentBoxRatio();
+            if (!ratio) return;
+
+            if (side === 'front') {
+                State.stagedFront = ratio;
+                DOM.btnMarkFront.classList.add('btn-marked');
+                DOM.btnMarkFront.textContent = '✓ Front Set';
+                UI.toast('📌 Front बॉक्स सेट हो गया! अब Back सेट करें या सीधे 💾 Save दबाएं।');
+            } else {
+                State.stagedBack = ratio;
+                DOM.btnMarkBack.classList.add('btn-marked');
+                DOM.btnMarkBack.textContent = '✓ Back Set';
+                UI.toast('📌 Back बॉक्स सेट हो गया! अब 💾 Save दबाएं।');
+            }
+        },
+
+        /* Smart Save: Never wipes out existing opposite side when editing a Dual Preset */
+        save() {
+            if (!State.cropperReady) {
+                UI.toast('⚠️ पहले कोई डॉक्यूमेंट अपलोड करें!');
+                return;
+            }
+            const name = DOM.presetName.value.trim() || DOM.presetSelect.value;
+            if (!name) {
+                UI.toast('⚠️ कृपया Preset का नाम लिखें या लिस्ट से चुनें।');
+                DOM.presetName.focus();
+                return;
+            }
+
+            const all = this.getAll();
+            const existing = all[name] || { front: null, back: null };
+            const currentBox = CropEngine.getCurrentBoxRatio();
+
+            let finalFront = State.stagedFront || existing.front;
+            let finalBack  = State.stagedBack  || existing.back;
+
+            // If user didn't click Set F / Set B, update whichever side is currently active in Fine-Tune
+            if (!State.stagedFront && !State.stagedBack) {
+                if (State.editSide === 'back' && existing.front) {
+                    finalBack = currentBox;
+                } else {
+                    finalFront = currentBox;
+                }
+            }
+
+            const custom = Storage.getCustomPresets();
+            custom[name] = { front: finalFront, back: finalBack };
+            Storage.saveCustomPresets(custom);
+
+            this.clearStagedMarks();
+            this.refreshDropdown(name);
+            const typeText = (finalFront && finalBack) ? 'Dual (F+B)' : 'Single';
+            UI.toast(`✅ ${typeText} Preset "${name}" 100% Exact सेव हो गया!`);
+        },
+
+        removeOrReset() {
+            const name = DOM.presetSelect.value;
+            if (!name) return;
+            const custom = Storage.getCustomPresets();
+
+            if (CONFIG.DEFAULT_PRESETS[name]) {
+                if (custom[name]) {
+                    delete custom[name];
+                    Storage.saveCustomPresets(custom);
+                    this.clearStagedMarks();
+                    this.refreshDropdown(name);
+                    this.applySelected('front', true);
+                    UI.toast(`↺ "${name}" वापस डिफ़ॉल्ट पर रीसेट हो गया।`);
+                } else {
+                    UI.toast('ℹ️ डिफ़ॉल्ट Preset पहले से ओरिजिनल है। आप Set F/B से इसे अपडेट कर सकते हैं।');
+                }
+                return;
+            }
+
+            delete custom[name];
+            Storage.saveCustomPresets(custom);
+            DOM.presetName.value = '';
+            this.clearStagedMarks();
+            this.refreshDropdown('');
+            UI.toast(`🗑️ कस्टम Preset "${name}" हटा दिया गया।`);
+        },
+
+        syncCoordInputsFromCropper() {
+            const r = CropEngine.getCurrentBoxRatio();
+            if (!r) return;
+            DOM.coordX.value = (r.x * 100).toFixed(2);
+            DOM.coordY.value = (r.y * 100).toFixed(2);
+            DOM.coordW.value = (r.w * 100).toFixed(2);
+            DOM.coordH.value = (r.h * 100).toFixed(2);
+        },
+
+        applyCoordInputsToCropper() {
+            if (!State.cropperReady) return;
+            const x = Utils.clamp((parseFloat(DOM.coordX.value) || 0) / 100, 0, 0.99);
+            const y = Utils.clamp((parseFloat(DOM.coordY.value) || 0) / 100, 0, 0.99);
+            const w = Utils.clamp((parseFloat(DOM.coordW.value) || 10) / 100, 0.01, 1);
+            const h = Utils.clamp((parseFloat(DOM.coordH.value) || 10) / 100, 0.01, 1);
+            CropEngine.setBoxFromRatio({ x, y, w, h });
+        },
+
+        nudgeCoordsPercent(dxPct, dyPct) {
+            if (!State.cropperReady) return;
+            const nx = Utils.clamp((parseFloat(DOM.coordX.value) || 0) + dxPct, 0, 99);
+            const ny = Utils.clamp((parseFloat(DOM.coordY.value) || 0) + dyPct, 0, 99);
+            DOM.coordX.value = nx.toFixed(2);
+            DOM.coordY.value = ny.toFixed(2);
+            this.applyCoordInputsToCropper();
+        },
+
+        mirrorFrontToBack() {
+            if (!State.cropperReady) {
+                UI.toast('⚠️ पहले कोई डॉक्यूमेंट लोड करें!');
+                return;
+            }
+            const baseFront = State.stagedFront || CropEngine.getCurrentBoxRatio();
+            if (!baseFront) return;
+
+            // Lock front if not already marked
+            if (!State.stagedFront) {
+                State.stagedFront = baseFront;
+                DOM.btnMarkFront.classList.add('btn-marked');
+                DOM.btnMarkFront.textContent = '✓ Front Set';
+            }
+
+            // Mirror X symmetrically to right half while preserving exact Y, W, H
+            const mirroredX = Utils.round6(Utils.clamp(1 - baseFront.x - baseFront.w, 0, 0.99));
+            const backBox = {
+                x: mirroredX,
+                y: baseFront.y,
+                w: baseFront.w,
+                h: baseFront.h
+            };
+
+            State.stagedBack = backBox;
+            DOM.btnMarkBack.classList.add('btn-marked');
+            DOM.btnMarkBack.textContent = '✓ Back Set';
+            State.editSide = 'back';
+            DOM.btnEditSideFront.classList.remove('btn-active-side');
+            DOM.btnEditSideBack.classList.add('btn-active-side');
+
+            CropEngine.setBoxFromRatio(backBox);
+            UI.toast('↔️ Back बॉक्स Front के ठीक सामने सेट हो गया! चेक करके 💾 Save दबाएं।');
+        },
+
+        fixHeightToCardRatio() {
+            if (!State.cropperReady || !State.naturalImg) return;
+            const r = CropEngine.getCurrentBoxRatio();
+            if (!r) return;
+            const nw = State.naturalImg.naturalWidth;
+            const nh = State.naturalImg.naturalHeight;
+            const exactH = ((r.w * nw) / CONFIG.CARD_RATIO) / nh;
+            CropEngine.setBoxFromRatio({ x: r.x, y: r.y, w: r.w, h: Utils.round6(exactH) });
+            UI.toast('📐 बॉक्स Height को Exact 85.6 × 54 रेश्यो पर सेट किया गया।');
+        },
+
+        async autoExtractDual() {
+            if (!State.naturalImg) {
+                UI.toast('⚠️ कृपया पहले PDF या फोटो अपलोड करें (या Ctrl+V / Drag-Drop करें)!');
+                return;
+            }
+            const name = DOM.presetSelect.value;
+            const preset = name ? this.getAll()[name] : null;
+
+            const frontBox = State.stagedFront || preset?.front;
+            const backBox  = State.stagedBack  || preset?.back;
+
+            if (!frontBox || !backBox) {
+                UI.toast('⚠️ Front और Back दोनों Preset में सेट नहीं हैं। पहले Preset चुनें या Set F + Set B करें।', 3800);
+                return;
+            }
+
+            if (State.cropMode !== 'standard') App.setCropMode('standard');
+            CropEngine.resetRotationIfNeeded();
+
+            const idx = parseInt(DOM.targetCardIndex.value, 10) || 0;
+            const count = parseInt(DOM.cardCount.value, 10) || 1;
+            if (idx + 1 > count) DOM.cardCount.value = String(idx + 1);
+
+            const dpi = parseInt(DOM.dpiSelect.value, 10) || 600;
+            const targetW = Math.round((CONFIG.CARD_W_MM / 25.4) * dpi);
+            const targetH = Math.round((CONFIG.CARD_H_MM / 25.4) * dpi);
+
+            // Pixel-exact direct extraction from natural image (zero Cropper clamp drift)
+            const rawFront = CropEngine.sliceNaturalCanvas(frontBox, targetW, targetH);
+            const rawBack  = CropEngine.sliceNaturalCanvas(backBox,  targetW, targetH);
+
+            const [frontUrl, backUrl] = await Promise.all([
+                FilterEngine.finalizeCardCanvas(rawFront, targetW, targetH),
+                FilterEngine.finalizeCardCanvas(rawBack,  targetW, targetH)
+            ]);
+
+            LayoutEngine.setCardData(idx, 'front', frontUrl);
+            LayoutEngine.setCardData(idx, 'back',  backUrl);
+
+            // Show Front box visually for quick confirmation
+            CropEngine.setBoxFromRatio(frontBox);
+            LayoutEngine.render();
+            UI.toast(`⚡ Card #${idx + 1} का Front & Back दोनों 1-Click में Exact सेट हो गए!`);
+        },
+
+        exportPresets() {
+            const custom = Storage.getCustomPresets();
+            const keys = Object.keys(custom);
+            if (!keys.length) {
+                UI.toast('ℹ️ अभी कोई कस्टम/कैलिब्रेटेड Preset सेव नहीं है।');
+                return;
+            }
+            const blob = new Blob([JSON.stringify(custom, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'id-card-presets-backup.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            UI.toast(`📤 ${keys.length} Presets JSON फाइल में एक्सपोर्ट हो गए!`);
+        },
+
+        importPresets(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+                    const custom = Storage.getCustomPresets();
+                    let added = 0;
+                    for (const [k, v] of Object.entries(parsed)) {
+                        const norm = Utils.normalizePreset(v);
+                        if (norm) { custom[k] = norm; added++; }
+                    }
+                    Storage.saveCustomPresets(custom);
+                    this.refreshDropdown();
+                    UI.toast(`📥 ${added} Presets सफलतापूर्वक इम्पोर्ट हो गए!`);
+                } catch {
+                    UI.toast('❌ सही Preset JSON फाइल चुनें।');
+                }
+            };
+            reader.readAsText(file);
+        }
+    };
+
+    /* =========================================================================
+       8. 4-CORNER PERSPECTIVE ENGINE (CAMSCANNER STYLE WARP)
+       ========================================================================= */
+    const PerspectiveEngine = {
+        ctx: null,
+
+        init() {
+            this.ctx = DOM.perspectiveCanvas.getContext('2d');
+            const getPos = (e) => {
+                const rect = DOM.perspectiveCanvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (cx - rect.left) * (DOM.perspectiveCanvas.width / rect.width),
+                    y: (cy - rect.top)  * (DOM.perspectiveCanvas.height / rect.height)
+                };
+            };
+
+            const onStart = (e) => {
+                if (!State.persp.ready) return;
+                const pos = getPos(e);
+                let best = -1, minD = 26;
+                State.persp.corners.forEach((pt, i) => {
+                    const cp = this.imgToCanvas(pt);
+                    const d = Math.hypot(cp.x - pos.x, cp.y - pos.y);
+                    if (d < minD) { minD = d; best = i; }
+                });
+                if (best !== -1) {
+                    State.persp.dragIdx = best;
+                    e.preventDefault();
+                    this.draw();
+                }
+            };
+
+            const onMove = (e) => {
+                if (State.persp.dragIdx === -1) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                State.persp.corners[State.persp.dragIdx] = this.canvasToImg(pos.x, pos.y);
+                this.draw();
+            };
+
+            const onEnd = () => {
+                if (State.persp.dragIdx !== -1) {
+                    State.persp.dragIdx = -1;
+                    this.draw();
+                }
+            };
+
+            DOM.perspectiveCanvas.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            DOM.perspectiveCanvas.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        },
+
+        loadImage(src, resetCorners = true) {
+            const p = State.persp;
+            p.ready = false;
+            p.img = new Image();
+            p.img.onload = () => {
+                p.ready = true;
+                if (resetCorners) this.resetCorners(false);
+                if (State.cropMode === 'perspective') this.setupCanvas(false);
+            };
+            p.img.src = src;
+        },
+
+        resetCorners(redraw = true) {
+            const p = State.persp;
+            if (!p.ready) return;
+            const w = p.img.naturalWidth, h = p.img.naturalHeight;
+            const px = w * 0.12, py = h * 0.15;
+            p.corners = [
+                { x: px, y: py },
+                { x: w - px, y: py },
+                { x: w - px, y: h - py },
+                { x: px, y: h - py }
+            ];
+            if (redraw && State.cropMode === 'perspective') this.draw();
+        },
+
+        setupCanvas(resetCorners = false) {
+            const p = State.persp;
+            if (!p.ready) return;
+            const cw = DOM.perspectiveContainer.clientWidth || 560;
+            const ch = DOM.perspectiveContainer.clientHeight || 375;
+            DOM.perspectiveCanvas.width = cw;
+            DOM.perspectiveCanvas.height = ch;
+
+            const pad = 16;
+            p.scale = Math.min((cw - pad * 2) / p.img.naturalWidth, (ch - pad * 2) / p.img.naturalHeight);
+            p.drawW = p.img.naturalWidth * p.scale;
+            p.drawH = p.img.naturalHeight * p.scale;
+            p.offsetX = (cw - p.drawW) / 2;
+            p.offsetY = (ch - p.drawH) / 2;
+
+            if (resetCorners) this.resetCorners(false);
+            this.draw();
+        },
+
+        imgToCanvas(pt) {
+            const p = State.persp;
+            return { x: p.offsetX + pt.x * p.scale, y: p.offsetY + pt.y * p.scale };
+        },
+
+        canvasToImg(cx, cy) {
+            const p = State.persp;
+            return {
+                x: Utils.clamp((cx - p.offsetX) / p.scale, 0, p.img.naturalWidth),
+                y: Utils.clamp((cy - p.offsetY) / p.scale, 0, p.img.naturalHeight)
+            };
+        },
+
+        draw() {
+            const p = State.persp;
+            if (!p.ready || !this.ctx) return;
+            const ctx = this.ctx;
+            const cw = DOM.perspectiveCanvas.width;
+            const ch = DOM.perspectiveCanvas.height;
+
+            ctx.clearRect(0, 0, cw, ch);
+            ctx.save();
+            ctx.filter = FilterEngine.getLiveCSS();
+            ctx.drawImage(p.img, p.offsetX, p.offsetY, p.drawW, p.drawH);
+            ctx.restore();
+
+            const pts = p.corners.map(pt => this.imgToCanvas(pt));
+
+            // Darken outside quad
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+            ctx.beginPath();
+            ctx.rect(0, 0, cw, ch);
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(pts[3].x, pts[3].y);
+            ctx.lineTo(pts[2].x, pts[2].y);
+            ctx.lineTo(pts[1].x, pts[1].y);
+            ctx.closePath();
+            ctx.fill('evenodd');
+            ctx.restore();
+
+            // Quad border & rule-of-thirds grid
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            pts.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            for (let t = 1; t <= 2; t++) {
+                const f = t / 3;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x + (pts[1].x - pts[0].x) * f, pts[0].y + (pts[1].y - pts[0].y) * f);
+                ctx.lineTo(pts[3].x + (pts[2].x - pts[3].x) * f, pts[3].y + (pts[2].y - pts[3].y) * f);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x + (pts[3].x - pts[0].x) * f, pts[0].y + (pts[3].y - pts[0].y) * f);
+                ctx.lineTo(pts[1].x + (pts[2].x - pts[1].x) * f, pts[1].y + (pts[2].y - pts[1].y) * f);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Corner handles
+            pts.forEach((pt, idx) => {
+                const active = idx === p.dragIdx;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, active ? 12 : 10, 0, Math.PI * 2);
+                ctx.fillStyle = active ? '#f59e0b' : '#2563eb';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#fff';
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Segoe UI, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(idx + 1), pt.x, pt.y + 0.5);
+                ctx.restore();
+            });
+
+            // Magnifying loupe while dragging
+            if (p.dragIdx !== -1) {
+                const imgPt = p.corners[p.dragIdx];
+                const canPt = pts[p.dragIdx];
+                const r = 44, zoom = 2.2;
+                const lx = canPt.x < cw / 2 ? cw - r - 14 : r + 14;
+                const ly = r + 14;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(lx, ly, r, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
+
+                const sw = (r * 2) / (p.scale * zoom);
+                const sh = (r * 2) / (p.scale * zoom);
+                ctx.drawImage(p.img, imgPt.x - sw / 2, imgPt.y - sh / 2, sw, sh, lx - r, ly - r, r * 2, r * 2);
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly);
+                ctx.moveTo(lx, ly - 14); ctx.lineTo(lx, ly + 14);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(lx, ly, r, 0, Math.PI * 2);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#f59e0b';
+                ctx.stroke();
+                ctx.restore();
+            }
+        },
+
+        computeHomography(srcPts, dstPts) {
+            const A = [], b = [];
+            for (let i = 0; i < 4; i++) {
+                const { x: u, y: v } = srcPts[i];
+                const { x, y } = dstPts[i];
+                A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+                A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+            }
+            for (let col = 0; col < 8; col++) {
+                let pivot = col;
+                for (let row = col + 1; row < 8; row++) {
+                    if (Math.abs(A[row][col]) > Math.abs(A[pivot][col])) pivot = row;
+                }
+                [A[col], A[pivot]] = [A[pivot], A[col]];
+                [b[col], b[pivot]] = [b[pivot], b[col]];
+                const diag = A[col][col];
+                if (Math.abs(diag) < 1e-10) return null;
+                for (let row = col + 1; row < 8; row++) {
+                    const f = A[row][col] / diag;
+                    b[row] -= f * b[col];
+                    for (let j = col; j < 8; j++) A[row][j] -= f * A[col][j];
+                }
+            }
+            const h = new Array(8);
+            for (let i = 7; i >= 0; i--) {
+                let s = b[i];
+                for (let j = i + 1; j < 8; j++) s -= A[i][j] * h[j];
+                h[i] = s / A[i][i];
+            }
+            return h;
+        },
+
+        warpToCanvas(outW, outH) {
+            const p = State.persp;
+            const warpW = Math.min(outW, 2200);
+            const warpH = Math.round(warpW / CONFIG.CARD_RATIO);
+
+            const srcCanvas = document.createElement('canvas');
+            srcCanvas.width = p.img.naturalWidth;
+            srcCanvas.height = p.img.naturalHeight;
+            const sCtx = srcCanvas.getContext('2d');
+            sCtx.drawImage(p.img, 0, 0);
+            const sPixels = sCtx.getImageData(0, 0, srcCanvas.width, srcCanvas.height).data;
+            const sw = srcCanvas.width, sh = srcCanvas.height;
+
+            const dstRect = [
+                { x: 0, y: 0 }, { x: warpW - 1, y: 0 },
+                { x: warpW - 1, y: warpH - 1 }, { x: 0, y: warpH - 1 }
+            ];
+            const h = this.computeHomography(dstRect, p.corners);
+            if (!h) {
+                UI.toast('⚠️ चारों कोने आपस में क्रॉस हो रहे हैं। कृपया सही क्रम (1→2→3→4) में रखें।');
+                return null;
+            }
+
+            const warpCanvas = document.createElement('canvas');
+            warpCanvas.width = warpW;
+            warpCanvas.height = warpH;
+            const wCtx = warpCanvas.getContext('2d');
+            const dstData = wCtx.createImageData(warpW, warpH);
+            const dPixels = dstData.data;
+
+            const [h0, h1, h2, h3, h4, h5, h6, h7] = h;
+            for (let y = 0; y < warpH; y++) {
+                const row = y * warpW;
+                const h1y2 = h1 * y + h2;
+                const h4y5 = h4 * y + h5;
+                const h7y1 = h7 * y + 1;
+                for (let x = 0; x < warpW; x++) {
+                    const denom = h6 * x + h7y1;
+                    const sx = (h0 * x + h1y2) / denom;
+                    const sy = (h3 * x + h4y5) / denom;
+                    const dIdx = (row + x) << 2;
+
+                    if (sx >= 0 && sx < sw - 1 && sy >= 0 && sy < sh - 1) {
+                        const x0 = sx | 0, y0 = sy | 0;
+                        const fx = sx - x0, fy = sy - y0;
+                        const fx1 = 1 - fx, fy1 = 1 - fy;
+                        const w00 = fx1 * fy1, w10 = fx * fy1, w01 = fx1 * fy, w11 = fx * fy;
+                        const i00 = (y0 * sw + x0) << 2;
+                        const i10 = i00 + 4;
+                        const i01 = i00 + (sw << 2);
+                        const i11 = i01 + 4;
+
+                        dPixels[dIdx]     = sPixels[i00]*w00 + sPixels[i10]*w10 + sPixels[i01]*w01 + sPixels[i11]*w11;
+                        dPixels[dIdx + 1] = sPixels[i00+1]*w00 + sPixels[i10+1]*w10 + sPixels[i01+1]*w01 + sPixels[i11+1]*w11;
+                        dPixels[dIdx + 2] = sPixels[i00+2]*w00 + sPixels[i10+2]*w10 + sPixels[i01+2]*w01 + sPixels[i11+2]*w11;
+                        dPixels[dIdx + 3] = 255;
+                    } else {
+                        dPixels[dIdx] = dPixels[dIdx + 1] = dPixels[dIdx + 2] = dPixels[dIdx + 3] = 255;
+                    }
+                }
+            }
+            wCtx.putImageData(dstData, 0, 0);
+
+            if (warpW === outW && warpH === outH) return warpCanvas;
+            const scaled = document.createElement('canvas');
+            scaled.width = outW;
+            scaled.height = outH;
+            const scCtx = scaled.getContext('2d');
+            scCtx.imageSmoothingEnabled = true;
+            scCtx.imageSmoothingQuality = 'high';
+            scCtx.drawImage(warpCanvas, 0, 0, outW, outH);
+            return scaled;
+        },
+
+        flattenToEditor() {
+            if (!State.persp.ready) {
+                UI.toast('⚠️ पहले कोई फोटो अपलोड करें!');
+                return;
+            }
+            const flat = this.warpToCanvas(2022, 1276);
+            if (!flat) return;
+            DOM.restoreOrigBtn.style.display = 'inline-flex';
+            FileManager.loadSourceImage(flat.toDataURL('image/png'), false);
+            App.setCropMode('standard');
+            UI.toast('✨ कार्ड सीधा (Flatten) होकर एडिटर में आ गया!');
+        }
+    };
+
+    /* =========================================================================
+       9. A4 LAYOUT & PRINT ENGINE (EXACT 1:1 MM LOCKED)
+       ========================================================================= */
+    const LayoutEngine = {
+        setCardData(index, side, url) {
+            Utils.revokeIfBlob(State.cards[index][side]);
+            State.cards[index][side] = url;
+        },
+
+        clearSlot(index, side) {
+            Utils.revokeIfBlob(State.cards[index][side]);
+            State.cards[index][side] = null;
+            this.render();
+            UI.toast(`🗑️ Card #${index + 1} (${side.toUpperCase()}) हटाया गया`);
+        },
+
+        swapCurrentCard() {
+            const idx = parseInt(DOM.targetCardIndex.value, 10) || 0;
+            const tmp = State.cards[idx].front;
+            State.cards[idx].front = State.cards[idx].back;
+            State.cards[idx].back = tmp;
+            this.render();
+            UI.toast(`⇄ Card #${idx + 1} का Front और Back बदल दिया गया!`);
+        },
+
+        resetAll() {
+            State.cards.forEach(c => {
+                Utils.revokeIfBlob(c.front);
+                Utils.revokeIfBlob(c.back);
+                c.front = null;
+                c.back = null;
+            });
+            DOM.targetCardIndex.value = '0';
+            this.render();
+            UI.toast('🗑️ सभी कार्ड साफ कर दिए गए।');
+        },
+
+        setStep(step) {
+            State.printStep = step;
+            document.querySelectorAll('#printModeTabs .tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.step === step);
+            });
+            this.render();
+        },
+
+        updatePreviewScale() {
+            const orientation = DOM.pageOrientation.value;
+            const mmToPx = 96 / 25.4;
+            const sheetWpx = (orientation === 'portrait' ? 210 : 297) * mmToPx;
+            const sheetHpx = (orientation === 'portrait' ? 297 : 210) * mmToPx;
+
+            const availW = Math.max(240, DOM.a4Wrapper.clientWidth - 28);
+            const maxH = orientation === 'portrait' ? 485 : 390;
+            const scale = Math.min(availW / sheetWpx, maxH / sheetHpx, 0.65);
+
+            DOM.a4Sheet.style.transform = `scale(${scale})`;
+            DOM.a4ScaleBox.style.width = `${sheetWpx * scale}px`;
+            DOM.a4ScaleBox.style.height = `${sheetHpx * scale}px`;
+        },
+
+        render() {
+            Storage.saveSettings();
+
+            const orientation = DOM.pageOrientation.value;
+            const count = parseInt(DOM.cardCount.value, 10) || 1;
+            const topMm = parseFloat(DOM.marginTop.value) || 0;
+            const sideMm = parseFloat(DOM.marginSide.value) || 0;
+            const gapMm = parseFloat(DOM.cardGap.value) || 0;
+            const cornerMm = parseFloat(DOM.roundCorner.value) || 0;
+            const borderMode = DOM.cutBorder.value || 'thin';
+            const shiftX = parseFloat(DOM.backShiftX.value) || 0;
+            const shiftY = parseFloat(DOM.backShiftY.value) || 0;
+            const selectedIdx = parseInt(DOM.targetCardIndex.value, 10) || 0;
+
+            DOM.dynamicPageStyle.textContent = `@page { size: A4 ${orientation}; margin: 0 !important; }`;
+            DOM.a4Sheet.className = `a4-sheet ${orientation}`;
+            DOM.a4Sheet.innerHTML = '';
+
+            const pageW = orientation === 'portrait' ? 210 : 297;
+            const pageH = orientation === 'portrait' ? 297 : 210;
+            let overflow = false;
+
+            const checkBounds = (left, top) => {
+                if (left < 0 || top < 0 || left + CONFIG.CARD_W_MM > pageW + 0.1 || top + CONFIG.CARD_H_MM > pageH + 0.1) {
+                    overflow = true;
+                }
+            };
+
+            for (let i = 0; i < count; i++) {
+                let fTop = 0, fLeft = 0, bTop = 0, bLeft = 0;
+
+                if (orientation === 'portrait') {
+                    if (State.printStep === 'front') {
+                        fTop = topMm + i * (CONFIG.CARD_H_MM + gapMm);
+                        fLeft = sideMm;
+                    } else if (State.printStep === 'back') {
+                        bTop = topMm + i * (CONFIG.CARD_H_MM + gapMm) + shiftY;
+                        bLeft = (pageW - sideMm - CONFIG.CARD_W_MM) + shiftX;
+                    } else if (State.printStep === 'both-h') {
+                        fTop = topMm + i * (CONFIG.CARD_H_MM + gapMm);
+                        fLeft = sideMm;
+                        bTop = fTop;
+                        bLeft = sideMm + CONFIG.CARD_W_MM + gapMm;
+                    } else { // both-v
+                        const pairH = (CONFIG.CARD_H_MM * 2) + gapMm + Math.max(4, gapMm);
+                        fTop = topMm + i * pairH;
+                        fLeft = sideMm;
+                        bTop = fTop + CONFIG.CARD_H_MM + gapMm;
+                        bLeft = sideMm;
+                    }
+                } else {
+                    const cols = Math.max(1, Math.floor((pageW - sideMm * 2 + gapMm) / (CONFIG.CARD_W_MM + gapMm)));
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+
+                    if (State.printStep === 'front') {
+                        fLeft = sideMm + col * (CONFIG.CARD_W_MM + gapMm);
+                        fTop  = topMm  + row * (CONFIG.CARD_H_MM + gapMm);
+                    } else if (State.printStep === 'back') {
+                        const eqLeft = sideMm + col * (CONFIG.CARD_W_MM + gapMm);
+                        bLeft = (pageW - eqLeft - CONFIG.CARD_W_MM) + shiftX;
+                        bTop  = topMm + row * (CONFIG.CARD_H_MM + gapMm) + shiftY;
+                    } else if (State.printStep === 'both-h') {
+                        fTop  = topMm + i * (CONFIG.CARD_H_MM + gapMm);
+                        fLeft = sideMm;
+                        bTop  = fTop;
+                        bLeft = sideMm + CONFIG.CARD_W_MM + gapMm;
+                    } else { // both-v
+                        fLeft = sideMm + i * (CONFIG.CARD_W_MM + gapMm);
+                        fTop  = topMm;
+                        bLeft = fLeft;
+                        bTop  = topMm + CONFIG.CARD_H_MM + gapMm;
+                    }
+                }
+
+                if (State.printStep === 'front' || State.printStep === 'both-h' || State.printStep === 'both-v') {
+                    checkBounds(fLeft, fTop);
+                    DOM.a4Sheet.appendChild(
+                        this.createSlotEl(i, 'front', State.cards[i].front, fLeft, fTop, cornerMm, borderMode, i === selectedIdx)
+                    );
+                }
+                if (State.printStep === 'back' || State.printStep === 'both-h' || State.printStep === 'both-v') {
+                    checkBounds(bLeft, bTop);
+                    DOM.a4Sheet.appendChild(
+                        this.createSlotEl(i, 'back', State.cards[i].back, bLeft, bTop, cornerMm, borderMode, i === selectedIdx)
+                    );
+                }
+            }
+
+            if (overflow) {
+                DOM.overflowAlert.textContent = `⚠️ चेतावनी: कुछ कार्ड A4 पेज (${pageW}×${pageH}mm) से बाहर जा रहे हैं। Margin, Gap या Cards Count कम करें।`;
+                DOM.overflowAlert.classList.add('show');
+            } else {
+                DOM.overflowAlert.classList.remove('show');
+            }
+
+            this.updatePreviewScale();
+        },
+
+        createSlotEl(index, side, imgUrl, leftMm, topMm, cornerMm, borderMode, isSelected) {
+            const div = document.createElement('div');
+            div.className = `id-slot border-${borderMode}` + (imgUrl ? ' has-img' : '') + (isSelected ? ' is-selected' : '');
+            div.style.left = `${leftMm.toFixed(2)}mm`;
+            div.style.top = `${topMm.toFixed(2)}mm`;
+            div.style.borderRadius = `${cornerMm}mm`;
+            div.title = `Card #${index + 1} (${side.toUpperCase()})`;
+            div.addEventListener('click', () => {
+                DOM.targetCardIndex.value = String(index);
+                this.render();
+            });
+
+            if (imgUrl) {
+                const img = document.createElement('img');
+                img.src = imgUrl;
+                img.alt = `Card ${index + 1} ${side}`;
+                div.appendChild(img);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'slot-clear-btn print-hide';
+                delBtn.textContent = '×';
+                delBtn.title = 'यह साइड हटाएं';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.clearSlot(index, side);
+                });
+                div.appendChild(delBtn);
+            } else {
+                const span = document.createElement('span');
+                span.className = 'slot-placeholder';
+                span.innerHTML = `Card #${index + 1}<br>${side.toUpperCase()}`;
+                div.appendChild(span);
+            }
+            return div;
+        },
+
+        print() {
+            if (!State.cards.some(c => c.front || c.back)) {
+                UI.toast('⚠️ कृपया कम से कम एक कार्ड क्रॉप करके सेट करें!');
+                return;
+            }
+            window.print();
+        }
+    };
+
+    /* =========================================================================
+       10. MAIN APP CONTROLLER & EVENT BINDINGS
+       ========================================================================= */
+    const App = {
+        init() {
+            this.restoreSettings();
+            PerspectiveEngine.init();
+            PresetManager.refreshDropdown();
+            this.bindEvents();
+            LayoutEngine.render();
+        },
+
+        restoreSettings() {
+            const s = Storage.loadSettings();
+            DOM.pageOrientation.value = s.orientation;
+            DOM.dpiSelect.value = String(s.dpi);
+            DOM.cardCount.value = String(s.cardCount);
+            DOM.marginTop.value = s.marginTop;
+            DOM.marginSide.value = s.marginSide;
+            DOM.cardGap.value = s.cardGap;
+            DOM.roundCorner.value = s.roundCorner;
+            DOM.cutBorder.value = s.cutBorder;
+            DOM.backShiftX.value = s.backShiftX;
+            DOM.backShiftY.value = s.backShiftY;
+            DOM.chkAutoApplyOnLoad.checked = Boolean(s.autoApplyPreset);
+        },
+
+        setCropMode(mode) {
+            State.cropMode = mode;
+            const isStd = mode === 'standard';
+            DOM.modeStandardBtn.classList.toggle('active', isStd);
+            DOM.modePerspectiveBtn.classList.toggle('active', !isStd);
+
+            DOM.standardContainer.style.display = isStd ? 'flex' : 'none';
+            DOM.presetBar.style.display = isStd ? 'flex' : 'none';
+            DOM.straightenBar.style.display = isStd ? 'flex' : 'none';
+
+            DOM.perspectiveContainer.style.display = isStd ? 'none' : 'flex';
+            DOM.perspectiveBar.style.display = isStd ? 'none' : 'flex';
+
+            if (!isStd) {
+                if (State.persp.ready) PerspectiveEngine.setupCanvas(false);
+                else if (State.currentSrc) PerspectiveEngine.loadImage(State.currentSrc, true);
+            } else {
+                setTimeout(() => FilterEngine.updateLive(), 40);
+            }
+        },
+
+        async cropCurrentToCard(side) {
+            if (State.cropMode === 'standard' && !State.cropperReady) {
+                UI.toast('⚠️ पहले कोई डॉक्यूमेंट अपलोड करें!');
+                return;
+            }
+            if (State.cropMode === 'perspective' && !State.persp.ready) {
+                UI.toast('⚠️ पहले कोई फोटो अपलोड करें!');
+                return;
+            }
+
+            const idx = parseInt(DOM.targetCardIndex.value, 10) || 0;
+            const count = parseInt(DOM.cardCount.value, 10) || 1;
+            if (idx + 1 > count) DOM.cardCount.value = String(idx + 1);
+
+            const dpi = parseInt(DOM.dpiSelect.value, 10) || 600;
+            const targetW = Math.round((CONFIG.CARD_W_MM / 25.4) * dpi);
+            const targetH = Math.round((CONFIG.CARD_H_MM / 25.4) * dpi);
+
+            let rawCanvas = null;
+            if (State.cropMode === 'perspective') {
+                rawCanvas = PerspectiveEngine.warpToCanvas(targetW, targetH);
+            } else if (State.baseRotation === 0 && State.fineRotation === 0) {
+                // Fast & exact direct slice when unrotated
+                rawCanvas = CropEngine.sliceNaturalCanvas(CropEngine.getCurrentBoxRatio(), targetW, targetH);
+            } else {
+                rawCanvas = State.cropper.getCroppedCanvas({
+                    width: targetW,
+                    height: targetH,
+                    fillColor: '#ffffff',
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high'
+                });
+            }
+            if (!rawCanvas) return;
+
+            const cardUrl = await FilterEngine.finalizeCardCanvas(rawCanvas, targetW, targetH);
+            LayoutEngine.setCardData(idx, side, cardUrl);
+
+            if (side === 'front' && State.printStep === 'back') LayoutEngine.setStep('front');
+            else if (side === 'back' && State.printStep === 'front') LayoutEngine.setStep('back');
+            else LayoutEngine.render();
+
+            UI.toast(`✅ Card #${idx + 1} (${side.toUpperCase()}) सेट हो गया!`);
+        },
+
+        bindEvents() {
+            // File input & PDF
+            DOM.fileInput.addEventListener('change', (e) => {
+                if (e.target.files[0]) FileManager.handleFile(e.target.files[0]);
+                e.target.value = '';
+            });
+            $('btnClipboardPaste').addEventListener('click', () => FileManager.pasteFromClipboard());
+            $('btnUnlockPdf').addEventListener('click', () => FileManager.openPdf(DOM.pdfPassword.value.trim()));
+            DOM.pdfPassword.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') FileManager.openPdf(DOM.pdfPassword.value.trim());
+            });
+            DOM.pageSelect.addEventListener('change', () => FileManager.renderPdfPage());
+            $('btnPrint').addEventListener('click', () => LayoutEngine.print());
+
+            // Global Clipboard Paste & Full-Window Drag-Drop
+            window.addEventListener('paste', (e) => {
+                const items = (e.clipboardData || window.clipboardData)?.items;
+                if (!items) return;
+                for (const item of items) {
+                    if (item.kind === 'file') {
+                        const file = item.getAsFile();
+                        if (file && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
+                            e.preventDefault();
+                            FileManager.handleFile(file, '📋 Clipboard से');
+                            return;
+                        }
+                    }
+                }
+            });
+
+            let dragDepth = 0;
+            window.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                dragDepth++;
+                DOM.dropOverlay.classList.add('active');
+            });
+            window.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'copy';
+            });
+            window.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                if (--dragDepth <= 0) {
+                    dragDepth = 0;
+                    DOM.dropOverlay.classList.remove('active');
+                }
+            });
+            window.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragDepth = 0;
+                DOM.dropOverlay.classList.remove('active');
+                if (e.dataTransfer?.files?.length) {
+                    FileManager.handleFile(e.dataTransfer.files[0], '📥 Drag & Drop से');
+                }
+            });
+
+            // Mode switching & Aspect Lock
+            DOM.chkLockAspect.addEventListener('change', (e) => CropEngine.setAspectLock(e.target.checked));
+            DOM.modeStandardBtn.addEventListener('click', () => this.setCropMode('standard'));
+            DOM.modePerspectiveBtn.addEventListener('click', () => this.setCropMode('perspective'));
+            DOM.restoreOrigBtn.addEventListener('click', () => {
+                if (State.originalSrc) FileManager.loadSourceImage(State.originalSrc, true);
+            });
+
+            // Presets & Calibration
+            DOM.presetSelect.addEventListener('change', () => PresetManager.applySelected('front'));
+            $('btnAutoExtract').addEventListener('click', () => PresetManager.autoExtractDual());
+            $('btnPreviewFront').addEventListener('click', () => PresetManager.previewSide('front'));
+            $('btnPreviewBack').addEventListener('click', () => PresetManager.previewSide('back'));
+            $('btnToggleCoordEditor').addEventListener('click', () => {
+                DOM.coordEditor.classList.toggle('open');
+                if (DOM.coordEditor.classList.contains('open')) PresetManager.syncCoordInputsFromCropper();
+            });
+            DOM.btnMarkFront.addEventListener('click', () => PresetManager.markSide('front'));
+            DOM.btnMarkBack.addEventListener('click', () => PresetManager.markSide('back'));
+            $('btnSavePreset').addEventListener('click', () => PresetManager.save());
+            $('btnDeletePreset').addEventListener('click', () => PresetManager.removeOrReset());
+            DOM.chkAutoApplyOnLoad.addEventListener('change', () => Storage.saveSettings());
+
+            // Coordinate Fine-Tuning
+            DOM.btnEditSideFront.addEventListener('click', () => PresetManager.setActiveEditSide('front'));
+            DOM.btnEditSideBack.addEventListener('click', () => PresetManager.setActiveEditSide('back'));
+            $('btnMirrorFtoB').addEventListener('click', () => PresetManager.mirrorFrontToBack());
+            $('btnSyncRatioH').addEventListener('click', () => PresetManager.fixHeightToCardRatio());
+
+            [DOM.coordX, DOM.coordY, DOM.coordW, DOM.coordH].forEach(el => {
+                el.addEventListener('change', () => PresetManager.applyCoordInputsToCropper());
+            });
+            document.querySelectorAll('[data-nudge]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [dx, dy] = btn.dataset.nudge.split(',').map(Number);
+                    PresetManager.nudgeCoordsPercent(dx, dy);
+                });
+            });
+
+            // Preset Export / Import
+            $('btnExportPresets').addEventListener('click', () => PresetManager.exportPresets());
+            $('btnImportPresets').addEventListener('click', () => DOM.importPresetsInput.click());
+            DOM.importPresetsInput.addEventListener('change', (e) => {
+                if (e.target.files[0]) PresetManager.importPresets(e.target.files[0]);
+                e.target.value = '';
+            });
+
+            // Perspective Buttons
+            $('btnFlattenPerspective').addEventListener('click', () => PerspectiveEngine.flattenToEditor());
+            $('btnResetPerspective').addEventListener('click', () => PerspectiveEngine.resetCorners(true));
+
+            // Rotation & Zoom
+            DOM.rngRotate.addEventListener('input', () => {
+                State.fineRotation = parseFloat(DOM.rngRotate.value) || 0;
+                CropEngine.syncRotationUI();
+                CropEngine.applyRotation();
+            });
+            $('btnRotMinus').addEventListener('click', () => {
+                State.fineRotation = Utils.clamp(+(State.fineRotation - 1).toFixed(1), -45, 45);
+                CropEngine.syncRotationUI();
+                CropEngine.applyRotation();
+            });
+            $('btnRotPlus').addEventListener('click', () => {
+                State.fineRotation = Utils.clamp(+(State.fineRotation + 1).toFixed(1), -45, 45);
+                CropEngine.syncRotationUI();
+                CropEngine.applyRotation();
+            });
+            $('btnRotReset').addEventListener('click', () => {
+                State.fineRotation = 0;
+                CropEngine.syncRotationUI();
+                CropEngine.applyRotation();
+            });
+            $('btnZoomOut').addEventListener('click', () => State.cropper?.zoom(-0.1));
+            $('btnZoomIn').addEventListener('click', () => State.cropper?.zoom(0.1));
+            $('btnZoomFit').addEventListener('click', () => State.cropper?.reset());
+
+            // Filters
+            document.querySelectorAll('#filterPills .pill').forEach(btn => {
+                btn.addEventListener('click', () => FilterEngine.applyPreset(btn.dataset.filter, btn));
+            });
+            $('btnResetFilters').addEventListener('click', () => FilterEngine.reset());
+            [DOM.rngBright, DOM.rngContrast, DOM.rngSat, DOM.rngSharp].forEach(el => {
+                el.addEventListener('input', () => FilterEngine.updateLive());
+            });
+
+            // Crop & Target Card Controls
+            $('btnCropFront').addEventListener('click', () => this.cropCurrentToCard('front'));
+            $('btnCropBack').addEventListener('click', () => this.cropCurrentToCard('back'));
+            $('btnSwapCard').addEventListener('click', () => LayoutEngine.swapCurrentCard());
+            $('btnRotateLeft').addEventListener('click', () => CropEngine.rotate90(-90));
+            $('btnRotateRight').addEventListener('click', () => CropEngine.rotate90(90));
+            DOM.targetCardIndex.addEventListener('change', () => LayoutEngine.render());
+
+            // Layout Settings & Tabs
+            [
+                DOM.pageOrientation, DOM.dpiSelect, DOM.cardCount,
+                DOM.marginTop, DOM.marginSide, DOM.cardGap,
+                DOM.roundCorner, DOM.cutBorder, DOM.backShiftX, DOM.backShiftY
+            ].forEach(el => el.addEventListener('change', () => LayoutEngine.render()));
+
+            document.querySelectorAll('#printModeTabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => LayoutEngine.setStep(btn.dataset.step));
+            });
+            $('btnResetAll').addEventListener('click', () => LayoutEngine.resetAll());
+
+            // Keyboard Arrow Key Micro-Nudging for Precision Crop Box Placement
+            window.addEventListener('keydown', (e) => {
+                const tag = e.target?.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                if (State.cropMode !== 'standard' || !State.cropperReady) return;
+
+                const step = e.shiftKey ? 10 : 1;
+                if (e.key === 'ArrowLeft')  { e.preventDefault(); CropEngine.nudgeBoxPx(-step, 0); }
+                if (e.key === 'ArrowRight') { e.preventDefault(); CropEngine.nudgeBoxPx(step, 0); }
+                if (e.key === 'ArrowUp')    { e.preventDefault(); CropEngine.nudgeBoxPx(0, -step); }
+                if (e.key === 'ArrowDown')  { e.preventDefault(); CropEngine.nudgeBoxPx(0, step); }
+            });
+
+            // Responsive Resize & Unload Guard
+            window.addEventListener('resize', () => {
+                LayoutEngine.updatePreviewScale();
+                if (State.cropMode === 'perspective' && State.persp.ready) {
+                    PerspectiveEngine.setupCanvas(false);
+                }
+            });
+            window.addEventListener('beforeunload', (e) => {
+                if (State.cards.some(c => c.front || c.back)) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => App.init());
+})();
+</script>
+</body>
+</html>
